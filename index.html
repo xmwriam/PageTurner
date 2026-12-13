@@ -3,42 +3,61 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Your library</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#3b2a1e" />
+    <title>PageTurner · Your library</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
   </head>
   <body class="library-page">
     <header class="topbar">
-      <span class="brand">Your library</span>
+      <a class="wordmark" href="./"><img src="/logo.svg" alt="" />Page<em>Turner</em></a>
       <div class="grp">
-        <span id="user-email" class="muted small"></span>
+        <span id="user-email" class="small"></span>
         <button id="sign-out-btn" type="button" hidden>Sign out</button>
       </div>
     </header>
 
     <main class="library-main">
-      <section id="auth-section" class="auth-card" hidden>
-        <h1>Welcome</h1>
-        <p class="muted">Sign in to see your books on any device.</p>
+      <!-- Sign-in, dressed as a library card -->
+      <section id="auth-section" class="library-card" hidden>
+        <div class="card-title">
+          <img src="/logo.svg" alt="" />
+          <div><strong>Page<em>Turner</em></strong><small>Library card</small></div>
+        </div>
+        <p class="muted">Your personal library, always in your pocket. Sign in to see your books on any device.</p>
         <input id="email-input" type="email" placeholder="Email" autocomplete="email" />
         <input id="password-input" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" />
         <button id="sign-in-btn" class="primary" type="button">Sign in</button>
-        <button id="sign-up-btn" type="button">Create account</button>
+        <button id="sign-up-btn" type="button">Get a library card (create account)</button>
         <p id="auth-error" class="error" role="alert"></p>
       </section>
 
       <section id="library-section" hidden>
+        <div id="continue-card" class="continue-card" hidden></div>
+
         <div class="toolbar">
-          <button id="upload-btn" class="primary" type="button">Upload books</button>
+          <button id="upload-btn" class="primary" type="button">+ Add books</button>
+          <input id="search-input" type="search" placeholder="Search your shelves…" aria-label="Search books" />
           <span id="upload-status" class="muted small" role="status"></span>
         </div>
-        <div id="book-grid" class="book-grid"></div>
-        <p id="empty-hint" class="muted small" hidden>No books yet. Upload an EPUB or a text-based PDF to get started.</p>
+
+        <div class="bookcase" id="bookcase">
+          <div id="book-grid" class="book-grid"></div>
+          <p id="no-match" class="empty-shelf muted" hidden></p>
+          <div id="empty-hint" class="empty-shelf" hidden>
+            <h2>Your shelves are empty</h2>
+            <p class="muted">Add an EPUB or a text-based PDF. You can also drag files onto this page.</p>
+            <button id="empty-upload-btn" class="primary" type="button">+ Add your first book</button>
+            <div class="shelf" aria-hidden="true"></div>
+          </div>
+        </div>
       </section>
 
       <p id="fatal-error" class="error" role="alert"></p>
     </main>
 
+    <div id="drop-overlay" hidden>Drop books to add them</div>
     <input id="file-input" type="file" accept=".epub,.pdf" multiple hidden />
+    <input id="cover-input" type="file" accept="image/*" hidden />
     <script type="module" src="/src/library/library-page.js"></script>
   </body>
 </html>

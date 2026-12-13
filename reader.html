@@ -3,14 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Reader</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#3b2a1e" />
+    <title>PageTurner · Reader</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
   </head>
   <body class="reader-page">
     <header class="topbar">
       <div class="grp">
-        <button id="library-btn" type="button">Library</button>
-        <button id="open-btn" type="button">Open book</button>
+        <a class="wordmark" id="library-link" href="./" title="Back to your library"><img src="/logo.svg" alt="" />Page<em>Turner</em></a>
+        <button id="open-btn" type="button" title="Open a book from a .json file">Open file</button>
         <select id="chapter-select" aria-label="Chapter"></select>
       </div>
       <div class="grp">
@@ -20,6 +21,7 @@
         <button id="auto-btn" type="button">Auto: off</button>
         <button id="pair-btn" type="button">Pair remote</button>
         <button id="theme-btn" type="button">Theme</button>
+        <button id="focus-btn" type="button" title="Hide the bars (F)">Focus</button>
       </div>
     </header>
 
@@ -40,16 +42,22 @@
     <div id="welcome" class="overlay solid">
       <div class="welcome-card">
         <div id="welcome-start">
-          <h1>Your reader</h1>
-          <p class="muted">
-            Open the JSON file the extractor produced, or try a short sample. Arrow keys, space, or tapping the page edges
-            turn pages.
-          </p>
-          <button id="welcome-open-btn" class="primary" type="button">Open book (.json)</button>
-          <button id="welcome-sample-btn" type="button">Try a sample</button>
+          <div class="brand">
+            <img src="/logo.svg" alt="" />
+            <h1>Page<em>Turner</em></h1>
+          </div>
+          <p class="muted">Pick a book from your library, or try a short sample. Arrow keys, space, or tapping the page edges turn pages.</p>
+          <div class="actions">
+            <button id="welcome-library-btn" class="primary" type="button">Go to my library</button>
+            <button id="welcome-sample-btn" type="button">Try a sample</button>
+            <button id="welcome-open-btn" type="button">Open a .json file</button>
+          </div>
         </div>
         <div id="welcome-loading" hidden>
-          <h1>Opening your book…</h1>
+          <div class="brand">
+            <img src="/logo.svg" alt="" />
+            <h1>Opening your book…</h1>
+          </div>
         </div>
         <div id="welcome-error" hidden>
           <h1>Couldn’t open book</h1>

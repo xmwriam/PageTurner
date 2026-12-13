@@ -3,12 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Ereader remote</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#3b2a1e" />
+    <title>PageTurner remote</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
   </head>
   <body class="remote-page">
     <section id="join-section" class="join">
-      <h1>Connect remote</h1>
+      <img class="logo" src="/logo.svg" alt="" />
+      <h1>Page<em>Turner</em> remote</h1>
       <p class="muted">Scan the QR code on your reader, or type its 6-character code.</p>
       <input
         id="code-input"
@@ -26,10 +28,12 @@
     <!-- Every button with data-command sends that command to the reader (see shared/pairing-protocol.js). -->
     <section id="pad-section" class="pad" hidden>
       <div class="pad-top">
-        <span id="link-pill" class="pill">Connecting…</span>
+        <span class="wordmark"><img src="/logo.svg" alt="" />Page<em>Turner</em></span>
         <button id="leave-btn" type="button">Change code</button>
       </div>
+      <div class="book-title" id="book-title"></div>
       <div class="pad-info"><span id="where"></span><span id="percent"></span></div>
+      <div><span id="link-pill" class="pill">Connecting…</span></div>
 
       <button class="big" data-command="next" type="button">Next ›</button>
       <button class="big secondary" data-command="prev" type="button">‹ Previous</button>
