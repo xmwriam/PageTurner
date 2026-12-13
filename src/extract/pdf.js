@@ -14,10 +14,16 @@ const usable = (value) => {
 
 /**
  * @param {ArrayBuffer} buffer
- * @param {{ pdfjs: object, fallbackTitle: string, onProgress?: (message: string) => void }} options
+ * @param {{
+ *   pdfjs: object, fallbackTitle: string,
+ *   onProgress?: (message: string) => void,
+ *   renderCover?: (pdfDoc: object) => Promise<Blob | null>
+ * }} options
  *   `pdfjs` is passed in (rather than imported here) so tests can use the Node build of pdf.js.
+ *   `renderCover` needs a real browser (canvas), so only the app supplies it.
+ * @returns {Promise<{ book: object, coverImage: Blob | null }>}
  */
-export async function extractPdf(buffer, { pdfjs, fallbackTitle, onProgress = () => {} }) {
+export async function extractPdf(buffer, { pdfjs, fallbackTitle, onProgress = () => {}, renderCover }) {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer), useSystemFonts: true, verbosity: 0 }).promise;
   const meta = await doc.getMetadata().catch(() => null);
 
@@ -27,10 +33,14 @@ export async function extractPdf(buffer, { pdfjs, fallbackTitle, onProgress = ()
   }
 
   onProgress("Cleaning up text…");
-  return {
+  const book = {
     title: usable(meta?.info?.Title) || fallbackTitle,
     author: usable(meta?.info?.Author) || "Unknown",
     format: "pdf",
     chapters: buildChapters(pages),
   };
+
+  // A cover is a bonus: if rendering fails, the book is still added (with a generated cover).
+  const coverImage = renderCover ? await renderCover(doc).catch(() => null) : null;
+  return { book, coverImage };
 }

@@ -1,26 +1,30 @@
-/** The shelf of book covers, with a two-step (click twice) delete. */
+/** The bookshelf: covers standing on wooden shelves, with a two-step (click twice) delete. */
 import { escapeHtml } from "../lib/dom.js";
+import { coverGradient } from "./cover-style.js";
 
 const CONFIRM_WINDOW_MS = 3000; // "Sure?" goes back to "Delete" after this long
 
-/** Same title -> same colour, so every book keeps its own cover. */
-export function coverHue(title) {
-  return [...title].reduce((hue, character) => (hue * 31 + character.charCodeAt(0)) % 360, 7);
-}
+function cardHtml(book, progress, coverUrl, isArmedForDelete) {
+  const title = escapeHtml(book.title);
+  const author = escapeHtml(book.author ?? "");
+  const chapterNumber = progress ? Math.min(progress.chapter + 1, book.chapter_count) : 0;
+  const where = progress ? `Chapter ${chapterNumber} of ${book.chapter_count}` : "Not started";
+  const readShare = progress ? Math.round((chapterNumber / book.chapter_count) * 100) : 0;
 
-function cardHtml(book, progress, isArmedForDelete) {
-  const hue = coverHue(book.title);
-  const where = progress ? `Chapter ${progress.chapter + 1} of ${book.chapter_count}` : "Not started";
-  const gradient = `linear-gradient(160deg, hsl(${hue}, 42%, 38%), hsl(${(hue + 40) % 360}, 45%, 26%))`;
   return `
     <div class="book-card" data-id="${escapeHtml(book.id)}">
-      <div class="cover" data-action="open" style="background:${gradient}">
-        <b>${escapeHtml(book.title)}</b>
-        <span>${escapeHtml(book.author ?? "")}</span>
+      <div class="cover" data-action="open" role="button" tabindex="0" aria-label="Read ${title}" style="background:${coverGradient(book.title)}">
+        <b>${title}</b>
+        <span>${author}</span>
+        ${coverUrl ? `<img class="cover-img" src="${escapeHtml(coverUrl)}" alt="" loading="lazy" />` : ""}
       </div>
+      <div class="shelf" aria-hidden="true"></div>
+      <div class="caption"><strong>${title}</strong><small>${author}</small></div>
       <div class="meta">${escapeHtml(book.format.toUpperCase())} · ${escapeHtml(where)}</div>
+      <div class="read-bar" ${progress ? "" : "hidden"}><i style="width:${readShare}%"></i></div>
       <div class="row">
-        <button data-action="open" type="button">Read</button>
+        <button data-action="open" type="button" class="primary">Read</button>
+        <button data-action="cover" type="button" title="Choose a cover picture">Cover</button>
         <button data-action="delete" type="button">${isArmedForDelete ? "Sure?" : "Delete"}</button>
       </div>
     </div>`;
@@ -28,16 +32,19 @@ function cardHtml(book, progress, isArmedForDelete) {
 
 /**
  * @param {HTMLElement} container
- * @param {{ onOpen: (bookId: string) => void, onDelete: (book: object) => void }} handlers
+ * @param {{ onOpen: (bookId: string) => void, onDelete: (book: object) => void, onChangeCover: (book: object) => void }} handlers
  */
-export function createBookGrid(container, { onOpen, onDelete }) {
+export function createBookGrid(container, { onOpen, onDelete, onChangeCover }) {
   let books = [];
   let progressByBook = {};
+  let coverUrls = {};
   let armedBookId = null;
   let armTimer = null;
 
   function draw() {
-    container.innerHTML = books.map((book) => cardHtml(book, progressByBook[book.id], armedBookId === book.id)).join("");
+    container.innerHTML = books
+      .map((book) => cardHtml(book, progressByBook[book.id], coverUrls[book.id], armedBookId === book.id))
+      .join("");
   }
 
   function disarm() {
@@ -45,15 +52,15 @@ export function createBookGrid(container, { onOpen, onDelete }) {
     armedBookId = null;
   }
 
-  container.addEventListener("click", (event) => {
-    const control = event.target.closest("[data-action]");
-    if (!control) return;
+  function handleAction(control) {
     const bookId = control.closest(".book-card").dataset.id;
+    const book = books.find((candidate) => candidate.id === bookId);
 
     if (control.dataset.action === "open") return onOpen(bookId);
+    if (control.dataset.action === "cover") return onChangeCover(book);
 
     if (armedBookId !== bookId) {
-      // first click: ask "Sure?" and cancel automatically if nothing follows
+      // first click on Delete: ask "Sure?" and cancel automatically if nothing follows
       disarm();
       armedBookId = bookId;
       armTimer = setTimeout(() => {
@@ -64,13 +71,32 @@ export function createBookGrid(container, { onOpen, onDelete }) {
       return;
     }
     disarm(); // second click: really delete
-    onDelete(books.find((book) => book.id === bookId));
+    onDelete(book);
+  }
+
+  container.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-action]");
+    if (control) handleAction(control);
   });
 
+  // The cover is a button for keyboard users too.
+  container.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const control = event.target.closest(".cover[data-action]");
+    if (!control) return;
+    event.preventDefault();
+    handleAction(control);
+  });
+
+  // A cover picture that fails to load (e.g. an expired link) disappears, revealing the generated cover.
+  // ("error" events don't bubble, so listen during the capture phase.)
+  container.addEventListener("error", (event) => event.target.tagName === "IMG" && event.target.remove(), true);
+
   return {
-    render(newBooks, newProgressByBook) {
+    render(newBooks, newProgressByBook, newCoverUrls = {}) {
       books = newBooks;
       progressByBook = newProgressByBook;
+      coverUrls = newCoverUrls;
       draw();
     },
   };

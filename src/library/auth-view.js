@@ -1,5 +1,6 @@
 /** The sign-in / create-account form. */
 import { $ } from "../lib/dom.js";
+import { friendlyAuthError } from "./auth-errors.js";
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -8,7 +9,7 @@ const MIN_PASSWORD_LENGTH = 6;
  * @param {{ supabase: object, onSession: (session: object | null) => void }} options
  */
 export function setupAuth({ supabase, onSession }) {
-  const showError = (text) => ($("#auth-error").textContent = text);
+  const showError = (text) => ($("#auth-error").textContent = text && friendlyAuthError(text));
 
   supabase.auth.onAuthStateChange((_event, session) => {
     $("#user-email").textContent = session?.user.email ?? "";

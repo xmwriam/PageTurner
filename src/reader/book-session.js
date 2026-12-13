@@ -40,6 +40,9 @@ export class BookSession {
     this.repaginate();
   }
 
+  get bookTitle() {
+    return this.#book.title;
+  }
   get chapterIndex() {
     return this.#chapterIndex;
   }

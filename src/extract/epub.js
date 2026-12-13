@@ -2,9 +2,12 @@
  * EPUB -> Book.
  * An EPUB is a zip file: container.xml points to a package file (.opf) that lists the
  * chapters ("spine") in reading order. Each chapter is an HTML document.
+ *
+ * @returns {Promise<{ book: object, coverImage: Blob | null }>}
  */
 import JSZip from "jszip";
 import { normalizeSpace, nextTick } from "./text.js";
+import { findCoverItem } from "./epub-cover.js";
 
 const HEADING = /^h[1-6]$/i;
 const NOISE = "script, style, nav, sup.noteref";
@@ -16,6 +19,7 @@ export async function extractEpub(buffer, onProgress = () => {}) {
   const { opf, opfDir } = await readPackageDocument(readText);
   const { title, author } = readMetadata(opf);
   const sections = readSpine(opf);
+  const coverImage = await readCoverImage(zip, opf, opfDir);
 
   const chapters = [];
   for (const [index, section] of sections.entries()) {
@@ -25,7 +29,20 @@ export async function extractEpub(buffer, onProgress = () => {}) {
     if (chapter) chapters.push(chapter);
     if (index % 10 === 9) await nextTick();
   }
-  return { title, author, format: "epub", chapters };
+  return { book: { title, author, format: "epub", chapters }, coverImage };
+}
+
+/** The cover picture as a Blob, or null if the book has none (or it can't be read). */
+async function readCoverImage(zip, opf, opfDir) {
+  const item = findCoverItem(opf);
+  if (!item) return null;
+  try {
+    const path = resolveZipPath(opfDir, item.href);
+    const file = zip.file(path) ?? zip.file(decodeURIComponent(path));
+    return file ? new Blob([await file.async("uint8array")], { type: item.type }) : null;
+  } catch {
+    return null; // a missing cover must never stop the book from being added
+  }
 }
 
 async function readZipText(zip, path) {

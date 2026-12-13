@@ -1,37 +1,52 @@
 @import "./base.css";
 
 body.reader-page { display: flex; flex-direction: column; }
-.reader-page select { max-width: 46vw; }
+.reader-page select { max-width: 40vw; }
 
-/* ---- the page of text ---- */
-#stage { flex: 1; min-height: 0; display: flex; justify-content: center; }
+/* ---- the page of text: a sheet of paper on the desk ---- */
+#stage { flex: 1; min-height: 0; display: flex; justify-content: center; padding: 14px 10px; }
 .reading-text {
-  font: var(--fs, 19px) / 1.65 Georgia, "Iowan Old Style", "Times New Roman", serif;
-  padding: 28px 18px;
+  font: var(--fs, 19px) / 1.65 "Iowan Old Style", Palatino, Georgia, "Times New Roman", serif;
+  padding: 28px 22px;
 }
-#page { width: min(100%, calc(var(--w, 60) * 1ch)); height: 100%; overflow-y: auto; }
+#page {
+  width: min(100%, calc(var(--w, 60) * 1ch)); height: 100%; overflow-y: auto;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 3px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+}
 .reading-text p { margin: 0 0 0.35em; text-indent: 1.4em; text-align: justify; hyphens: auto; }
 .reading-text h2 { font-size: 1.4em; text-align: center; margin: 0.3em 0 1.1em; }
+.reading-text h2::after { content: "❦"; display: block; font-size: 0.7em; color: var(--brass); margin-top: 0.3em; }
 /* hidden twin of the page: same width and fonts, used only to measure text */
 #measure { position: absolute; left: -99999px; top: 0; visibility: hidden; }
 
 /* ---- footer ---- */
-.statusbar { background: var(--bar); border-top: 1px solid var(--line); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
-#progress-fill { height: 100%; width: 0; background: var(--accent); }
-.status-row { display: flex; justify-content: space-between; gap: 12px; }
+.statusbar { background: linear-gradient(var(--bar), #2a1d14); color: var(--bar-fg); border-top: 3px solid var(--brass); padding: 8px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.progress { height: 4px; background: rgba(243, 231, 211, 0.2); border-radius: 2px; overflow: hidden; }
+#progress-fill { height: 100%; width: 0; background: var(--brass); transition: width 0.25s; }
+.status-row { display: flex; justify-content: space-between; gap: 12px; opacity: 0.9; }
 #awake { flex: 1; text-align: center; }
 
-/* ---- full-screen start page and pop-ups ---- */
-.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 8; }
-.overlay.solid { background: var(--bg); padding: 24px; text-align: center; z-index: 5; }
-.welcome-card { max-width: 420px; }
-.welcome-card h1 { font-size: 28px; }
-.welcome-card p { margin: 0 0 18px; }
+/* ---- focus mode: bars slide away; moving the mouse brings them back for a moment ---- */
+body.focus .topbar, body.focus .statusbar { position: fixed; left: 0; right: 0; z-index: 20; transition: transform 0.2s; }
+body.focus .topbar { top: 0; transform: translateY(-110%); }
+body.focus .statusbar { bottom: 0; transform: translateY(110%); }
+body.focus.reveal .topbar, body.focus.reveal .statusbar { transform: none; }
 
-.card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 22px; width: min(100%, 340px); text-align: center; display: flex; flex-direction: column; gap: 12px; }
+/* ---- full-screen start page and pop-ups ---- */
+.overlay { position: fixed; inset: 0; background: rgba(20, 12, 6, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 8; }
+.overlay.solid { background: var(--desk); padding: 24px; text-align: center; z-index: 5; }
+.welcome-card { max-width: 420px; }
+.welcome-card .brand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 14px; }
+.welcome-card .brand img { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }
+.welcome-card h1 { font-size: 30px; margin: 0; }
+.welcome-card h1 em { font-style: italic; color: var(--accent); }
+.welcome-card p { margin: 0 0 18px; }
+.welcome-card .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+.card { background: var(--paper); border: 2px solid var(--brass); border-radius: 14px; padding: 22px; width: min(100%, 340px); text-align: center; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4); }
 .card h2 { font-size: 22px; margin: 0; }
-#pair-qr { background: #fff; padding: 10px; border-radius: 12px; width: 200px; height: 200px; margin: 0 auto; }
+#pair-qr { background: #fff; padding: 10px; border-radius: 12px; width: 200px; height: 200px; margin: 0 auto; border: 1px solid var(--line); }
 #pair-qr svg { width: 100%; height: 100%; display: block; }
 #pair-code { font: 600 30px ui-monospace, Menlo, monospace; letter-spacing: 0.25em; }
 #pair-url { word-break: break-all; }

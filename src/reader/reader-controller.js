@@ -10,6 +10,7 @@ export function createReaderController({ view, onPageShown = () => {} }) {
 
   function describe() {
     return {
+      bookTitle: session.bookTitle,
       chapterIndex: session.chapterIndex,
       where: `${session.chapter.title} · page ${session.pageIndex + 1} of ${session.pageCount}`,
       percent: session.percent,

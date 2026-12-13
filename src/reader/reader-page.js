@@ -9,6 +9,7 @@ import "../styles/reader.css";
 import { $ } from "../lib/dom.js";
 import { localStore } from "../lib/local-store.js";
 import { readUrlParam } from "../lib/url-params.js";
+import { showToast } from "../lib/toast.js";
 import { getSupabase } from "../lib/supabase-client.js";
 import { config, isConfigured } from "../config.js";
 import { createPreferences } from "./preferences.js";
@@ -18,6 +19,8 @@ import { createProgressSaver, loadLocalPosition } from "./progress-sync.js";
 import { createAutoTurn, AUTO_LIMITS } from "./auto-turn.js";
 import { createKeepAwake } from "./keep-awake.js";
 import { createCommandHandler } from "./remote-commands.js";
+import { createFocusMode } from "./focus-mode.js";
+import { describeRemoteChange } from "./remote-presence.js";
 import { createPairingHost } from "./pairing-host.js";
 import { createPairingPanel } from "./pairing-panel.js";
 import { createWelcomeScreen } from "./welcome-screen.js";
@@ -52,6 +55,7 @@ function main() {
   // These three refer to each other, so they are created in a fixed order and only call each
   // other later (when the person does something), never while being created.
   let pairing = null;
+  let remotesBefore = 0; // lets us notice when the first phone joins
   const reader = createReaderController({ view, onPageShown: () => pairing?.pushState() });
 
   const keepAwake = createKeepAwake({
@@ -81,6 +85,9 @@ function main() {
   });
   prefs.apply();
 
+  // Focus mode changes how tall the page area is, so the text has to be split into pages again.
+  const focus = createFocusMode({ button: $("#focus-btn"), onLayoutChange: () => reader.repaginate() });
+
   // ---- the phone remote ----------------------------------------------------------------------
   const handleCommand = createCommandHandler({
     next: reader.next,
@@ -103,7 +110,7 @@ function main() {
     const status = reader.describe();
     if (!status) return null;
     const { on, seconds } = autoTurn.state;
-    return { where: status.where, pct: `${status.percent}%`, auto: on, secs: seconds, bright: prefs.state.brightness };
+    return { title: status.bookTitle, where: status.where, pct: `${status.percent}%`, auto: on, secs: seconds, bright: prefs.state.brightness };
   }
 
   if (supabase) {
@@ -115,6 +122,16 @@ function main() {
         panel.render(state);
         $("#pair-btn").textContent = state.remotes > 0 ? "Remote ✓" : "Pair remote";
         keepAwake.tick();
+
+        // The dialog has done its job once a phone joins: close it and say so.
+        const change = describeRemoteChange(remotesBefore, state.remotes);
+        remotesBefore = state.remotes;
+        if (change === "connected") {
+          panel.close();
+          showToast("Remote connected ✓");
+        } else if (change === "disconnected") {
+          showToast("Remote disconnected");
+        }
       },
     });
   }
@@ -137,6 +154,7 @@ function main() {
 
   function openBook(book, { saved = null, remote = null } = {}) {
     welcome.hide();
+    document.title = `${book.title} · PageTurner`;
     reader.open(book, {
       saved: saved ?? loadLocalPosition(localStore, book),
       saver: createProgressSaver({ store: localStore, book, remote }),
@@ -174,13 +192,14 @@ function main() {
   });
 
   // ---- buttons and input ---------------------------------------------------------------------
-  $("#library-btn").addEventListener("click", () => (location.href = "./"));
+  $("#welcome-library-btn").addEventListener("click", () => (location.href = "./"));
   $("#open-btn").addEventListener("click", () => fileInput.click());
   $("#zoom-out-btn").addEventListener("click", () => prefs.changeSize(-1));
   $("#zoom-in-btn").addEventListener("click", () => prefs.changeSize(1));
   $("#width-btn").addEventListener("click", prefs.cycleWidth);
   $("#theme-btn").addEventListener("click", prefs.cycleTheme);
   $("#auto-btn").addEventListener("click", autoTurn.toggle);
+  $("#focus-btn").addEventListener("click", focus.toggle);
   $("#chapter-select").addEventListener("change", (event) => reader.goToChapter(Number(event.target.value)));
 
   bindReaderInput({
@@ -192,6 +211,8 @@ function main() {
       zoomIn: () => prefs.changeSize(1),
       zoomOut: () => prefs.changeSize(-1),
       repaginate: reader.repaginate,
+      toggleFocus: focus.toggle,
+      escape: () => (panel.isOpen ? panel.close() : focus.exit()),
     },
   });
 

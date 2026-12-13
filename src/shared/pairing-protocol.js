@@ -41,7 +41,7 @@ export const COMMAND = Object.freeze({
 
 /**
  * What the reader tells the remote after every change.
- * @typedef {{ where: string, pct: string, auto: boolean, secs: number, bright: number }} ReaderState
+ * @typedef {{ title: string, where: string, pct: string, auto: boolean, secs: number, bright: number }} ReaderState
  */
 
 export const READER_PRESENCE_KEY = "reader";

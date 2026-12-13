@@ -64,7 +64,9 @@ export function createPairingPanel({ host, unavailableReason = null, remoteBaseU
 
   $("#pair-new-btn").addEventListener("click", () => host?.start());
   $("#pair-stop-btn").addEventListener("click", () => host?.stop());
-  $("#pair-close-btn").addEventListener("click", () => (root.hidden = true));
+  const close = () => (root.hidden = true);
+  $("#pair-close-btn").addEventListener("click", close);
+  root.addEventListener("click", (event) => event.target === root && close()); // click outside the card
 
   if (unavailableReason) $("#pair-status").textContent = unavailableReason;
 
@@ -72,6 +74,10 @@ export function createPairingPanel({ host, unavailableReason = null, remoteBaseU
     render,
     open() {
       root.hidden = false;
+    },
+    close,
+    get isOpen() {
+      return !root.hidden;
     },
   };
 }

@@ -32,7 +32,8 @@ function main() {
   }
 
   /** Shows what the reader reported: where we are, auto-turn and brightness. */
-  function showReaderState({ where, pct, auto, secs, bright }) {
+  function showReaderState({ title, where, pct, auto, secs, bright }) {
+    $("#book-title").textContent = title ?? "";
     $("#where").textContent = where ?? "";
     $("#percent").textContent = pct ?? "";
     const autoButton = $("#auto-btn");

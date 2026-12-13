@@ -5,11 +5,15 @@ const NEXT_KEYS = new Set(["ArrowRight", "PageDown", " "]);
 const PREV_KEYS = new Set(["ArrowLeft", "PageUp"]);
 const TAP_ZONE = 0.3; // the outer 30% on each side of the page turns it
 const RESIZE_DELAY_MS = 150;
+const isPlainKey = (event) => !event.ctrlKey && !event.metaKey && !event.altKey;
 
 /**
  * @param {{
  *   pageEl: HTMLElement,
- *   actions: { next: Function, prev: Function, zoomIn: Function, zoomOut: Function, repaginate: Function },
+ *   actions: {
+ *     next: Function, prev: Function, zoomIn: Function, zoomOut: Function, repaginate: Function,
+ *     toggleFocus: Function, escape: Function
+ *   },
  *   onActivity?: Function
  * }} options
  */
@@ -28,6 +32,10 @@ export function bindReaderInput({ pageEl, actions, onActivity = () => {} }) {
       actions.zoomIn();
     } else if (event.key === "-") {
       actions.zoomOut();
+    } else if ((event.key === "f" || event.key === "F") && isPlainKey(event)) {
+      actions.toggleFocus();
+    } else if (event.key === "Escape") {
+      actions.escape();
     }
   });
 
