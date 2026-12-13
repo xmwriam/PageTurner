@@ -1,0 +1,1 @@
+fun lil thingy to make reading easier

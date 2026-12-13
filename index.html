@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Your library</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="library-page">
+    <header class="topbar">
+      <span class="brand">Your library</span>
+      <div class="grp">
+        <span id="user-email" class="muted small"></span>
+        <button id="sign-out-btn" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main class="library-main">
+      <section id="auth-section" class="auth-card" hidden>
+        <h1>Welcome</h1>
+        <p class="muted">Sign in to see your books on any device.</p>
+        <input id="email-input" type="email" placeholder="Email" autocomplete="email" />
+        <input id="password-input" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" />
+        <button id="sign-in-btn" class="primary" type="button">Sign in</button>
+        <button id="sign-up-btn" type="button">Create account</button>
+        <p id="auth-error" class="error" role="alert"></p>
+      </section>
+
+      <section id="library-section" hidden>
+        <div class="toolbar">
+          <button id="upload-btn" class="primary" type="button">Upload books</button>
+          <span id="upload-status" class="muted small" role="status"></span>
+        </div>
+        <div id="book-grid" class="book-grid"></div>
+        <p id="empty-hint" class="muted small" hidden>No books yet. Upload an EPUB or a text-based PDF to get started.</p>
+      </section>
+
+      <p id="fatal-error" class="error" role="alert"></p>
+    </main>
+
+    <input id="file-input" type="file" accept=".epub,.pdf" multiple hidden />
+    <script type="module" src="/src/library/library-page.js"></script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+/* Shared by every page: colour themes, reset, and the basic look of buttons and inputs. */
+
+:root {
+  --bg: #fbfaf7;
+  --fg: #222;
+  --muted: #77746c;
+  --bar: #efede7;
+  --accent: #8a5a44;
+  --line: #dcd8cd;
+  --bad: #b3452f;
+  --ok: #2e7d4f;
+
+  box-sizing: border-box;
+  /* keep content clear of phone notches and system bars */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+:root[data-theme="light"] { --bg: #fbfaf7; --fg: #222; --muted: #77746c; --bar: #efede7; --accent: #8a5a44; --line: #dcd8cd; }
+:root[data-theme="sepia"] { --bg: #f4ecd8; --fg: #433422; --muted: #7d6a52; --bar: #eadfc4; --accent: #9a5b2f; --line: #d9ccaa; }
+:root[data-theme="dark"] { --bg: #16171a; --fg: #d8d6d0; --muted: #8b8a85; --bar: #202226; --accent: #d49a7a; --line: #33353a; --bad: #e8826b; --ok: #6fcf97; }
+
+/* "auto" theme: follow the device unless a theme was chosen explicitly */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="sepia"]) {
+    --bg: #16171a; --fg: #d8d6d0; --muted: #8b8a85; --bar: #202226; --accent: #d49a7a; --line: #33353a; --bad: #e8826b; --ok: #6fcf97;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+button, input, select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 11px;
+}
+button, select { cursor: pointer; }
+button:hover, select:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+h1, h2 { font-family: Georgia, serif; font-weight: 600; margin: 0 0 8px; }
+
+.topbar { background: var(--bar); border-bottom: 1px solid var(--line); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grp { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.grp.centered { justify-content: center; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.tiny { font-size: 12px; }
+.error { color: var(--bad); min-height: 1.3em; font-size: 14px; margin: 0; }
+[hidden] { display: none !important; }

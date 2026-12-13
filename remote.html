@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ereader remote</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="remote-page">
+    <section id="join-section" class="join">
+      <h1>Connect remote</h1>
+      <p class="muted">Scan the QR code on your reader, or type its 6-character code.</p>
+      <input
+        id="code-input"
+        maxlength="6"
+        autocapitalize="characters"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="ABC234"
+        aria-label="Pairing code"
+      />
+      <button id="connect-btn" class="primary" type="button">Connect</button>
+      <p id="join-message" class="error" role="alert"></p>
+    </section>
+
+    <!-- Every button with data-command sends that command to the reader (see shared/pairing-protocol.js). -->
+    <section id="pad-section" class="pad" hidden>
+      <div class="pad-top">
+        <span id="link-pill" class="pill">Connecting…</span>
+        <button id="leave-btn" type="button">Change code</button>
+      </div>
+      <div class="pad-info"><span id="where"></span><span id="percent"></span></div>
+
+      <button class="big" data-command="next" type="button">Next ›</button>
+      <button class="big secondary" data-command="prev" type="button">‹ Previous</button>
+
+      <div class="row">
+        <button data-command="zoomOut" type="button" aria-label="Smaller text">A−</button>
+        <button data-command="zoomIn" type="button" aria-label="Larger text">A+</button>
+      </div>
+      <div class="row">
+        <button data-command="chapterPrev" type="button">‹ Chapter</button>
+        <button data-command="theme" type="button">Theme</button>
+        <button data-command="chapterNext" type="button">Chapter ›</button>
+      </div>
+      <div class="row">
+        <button data-command="autoSlower" type="button">Slower</button>
+        <button id="auto-btn" data-command="autoToggle" type="button">Auto ▶</button>
+        <button data-command="autoFaster" type="button">Faster</button>
+      </div>
+      <div class="row">
+        <button data-command="brightDown" type="button" aria-label="Dimmer">☀ −</button>
+        <button id="brightness-label" class="label" type="button" disabled>Brightness 100%</button>
+        <button data-command="brightUp" type="button" aria-label="Brighter">☀ +</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/remote/remote-page.js"></script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# secrets and local settings -- never commit these
+.env
+.env.*
+!.env.example
+
+# deployment tooling
+.vercel/
+
+# logs
+*.log
+npm-debug.log*
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# test output
+coverage/

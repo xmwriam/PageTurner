@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reader</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="reader-page">
+    <header class="topbar">
+      <div class="grp">
+        <button id="library-btn" type="button">Library</button>
+        <button id="open-btn" type="button">Open book</button>
+        <select id="chapter-select" aria-label="Chapter"></select>
+      </div>
+      <div class="grp">
+        <button id="zoom-out-btn" type="button" aria-label="Smaller text">A−</button>
+        <button id="zoom-in-btn" type="button" aria-label="Larger text">A+</button>
+        <button id="width-btn" type="button">Width</button>
+        <button id="auto-btn" type="button">Auto: off</button>
+        <button id="pair-btn" type="button">Pair remote</button>
+        <button id="theme-btn" type="button">Theme</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <div id="page" class="reading-text" tabindex="0"></div>
+    </main>
+
+    <footer class="statusbar">
+      <div class="progress"><div id="progress-fill"></div></div>
+      <div class="status-row">
+        <span id="where"></span>
+        <span id="awake"></span>
+        <span id="percent"></span>
+      </div>
+    </footer>
+
+    <!-- First screen: pick a book. Also used for the "loading" and "error" messages. -->
+    <div id="welcome" class="overlay solid">
+      <div class="welcome-card">
+        <div id="welcome-start">
+          <h1>Your reader</h1>
+          <p class="muted">
+            Open the JSON file the extractor produced, or try a short sample. Arrow keys, space, or tapping the page edges
+            turn pages.
+          </p>
+          <button id="welcome-open-btn" class="primary" type="button">Open book (.json)</button>
+          <button id="welcome-sample-btn" type="button">Try a sample</button>
+        </div>
+        <div id="welcome-loading" hidden>
+          <h1>Opening your book…</h1>
+        </div>
+        <div id="welcome-error" hidden>
+          <h1>Couldn’t open book</h1>
+          <p id="welcome-error-text" class="muted"></p>
+          <button id="welcome-back-btn" class="primary" type="button">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- "Pair a remote" pop-up: QR code, typing code and status. -->
+    <div id="pairing" class="overlay" hidden>
+      <div class="card">
+        <h2>Pair a remote</h2>
+        <div id="pair-qr"></div>
+        <div id="pair-code"></div>
+        <div id="pair-note" class="muted tiny"></div>
+        <div id="pair-url" class="muted tiny"></div>
+        <div id="pair-status" class="muted" role="status"></div>
+        <div class="grp centered">
+          <button id="pair-new-btn" type="button">New code</button>
+          <button id="pair-stop-btn" type="button">Disconnect</button>
+          <button id="pair-close-btn" class="primary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invisible copy of the page, used to measure how much text fits. -->
+    <div id="measure" class="reading-text" aria-hidden="true"></div>
+    <!-- Dark layer used for the phone's brightness buttons. -->
+    <div id="dim"></div>
+
+    <input id="file-input" type="file" accept=".json,application/json" hidden />
+    <script type="module" src="/src/reader/reader-page.js"></script>
+  </body>
+</html>
