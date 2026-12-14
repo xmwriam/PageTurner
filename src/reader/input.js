@@ -12,7 +12,7 @@ const isPlainKey = (event) => !event.ctrlKey && !event.metaKey && !event.altKey;
  *   pageEl: HTMLElement,
  *   actions: {
  *     next: Function, prev: Function, zoomIn: Function, zoomOut: Function, repaginate: Function,
- *     toggleFocus: Function, escape: Function
+ *     toggleFullscreen: Function, escape: Function
  *   },
  *   onActivity?: Function
  * }} options
@@ -33,7 +33,7 @@ export function bindReaderInput({ pageEl, actions, onActivity = () => {} }) {
     } else if (event.key === "-") {
       actions.zoomOut();
     } else if ((event.key === "f" || event.key === "F") && isPlainKey(event)) {
-      actions.toggleFocus();
+      actions.toggleFullscreen();
     } else if (event.key === "Escape") {
       actions.escape();
     }

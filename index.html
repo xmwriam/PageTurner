@@ -3,42 +3,82 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#3b2a1e" />
-    <title>PageTurner · Your library</title>
+    <meta name="theme-color" content="#efe6d3" />
+    <title>PageTurner</title>
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600&display=swap" />
   </head>
   <body class="library-page">
-    <header class="topbar">
-      <a class="wordmark" href="./"><img src="/logo.svg" alt="" />Page<em>Turner</em></a>
-      <div class="grp">
-        <span id="user-email" class="small"></span>
-        <button id="sign-out-btn" type="button" hidden>Sign out</button>
-      </div>
+    <!-- Account: a small round button in the corner (no menu bar) -->
+    <button id="account-btn" class="account-btn" type="button" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" hidden></button>
+    <div id="account-menu" class="account-menu" hidden>
+      <p id="user-email" class="small muted"></p>
+      <button id="sign-out-btn" type="button">Sign out</button>
+    </div>
+
+    <header class="masthead">
+      <h1 class="wordmark">PageTurner</h1>
+      <p class="tagline">Your personal reading room</p>
     </header>
 
     <main class="library-main">
-      <!-- Sign-in, dressed as a library card -->
-      <section id="auth-section" class="library-card" hidden>
-        <div class="card-title">
-          <img src="/logo.svg" alt="" />
-          <div><strong>Page<em>Turner</em></strong><small>Library card</small></div>
+      <!-- Sign-in, shaped like a library card. "Get a card" turns it into an application form. -->
+      <section id="auth-section" class="library-card" data-mode="sign-in" hidden>
+        <div id="auth-form">
+          <div class="card-head">
+            <span id="card-title" class="card-title">Library card</span>
+            <span id="card-sub" class="card-sub">Member</span>
+          </div>
+          <div class="card-body">
+            <div class="card-photo">
+              <img src="/logo.svg" alt="" />
+              <span id="card-number">No. 0001</span>
+            </div>
+            <div class="card-fields">
+              <p id="card-intro" class="muted small">Welcome back. Sign in to see your shelves on any device.</p>
+              <label class="field">
+                <span>Name (your email)</span>
+                <input id="email-input" class="handwritten" type="email" placeholder="reader@example.com" autocomplete="email" />
+              </label>
+              <label class="field">
+                <span>Secret word (password)</span>
+                <input id="password-input" type="password" placeholder="••••••••" autocomplete="current-password" />
+              </label>
+              <label id="confirm-row" class="field" hidden>
+                <span>Secret word again</span>
+                <input id="confirm-input" type="password" placeholder="••••••••" autocomplete="new-password" />
+              </label>
+              <p id="auth-error" class="error" role="alert"></p>
+              <div class="card-actions">
+                <button id="auth-submit-btn" class="primary" type="button">Enter the library →</button>
+                <button id="mode-toggle-btn" class="link" type="button">New here? Get a card</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-foot"><span class="barcode" aria-hidden="true"></span><span class="muted tiny">NEW MEMBERS WELCOME</span></div>
         </div>
-        <p class="muted">Your personal library, always in your pocket. Sign in to see your books on any device.</p>
-        <input id="email-input" type="email" placeholder="Email" autocomplete="email" />
-        <input id="password-input" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" />
-        <button id="sign-in-btn" class="primary" type="button">Sign in</button>
-        <button id="sign-up-btn" type="button">Get a library card (create account)</button>
-        <p id="auth-error" class="error" role="alert"></p>
+
+        <!-- Shown after "Get a card" when the email still needs confirming -->
+        <div id="auth-done" class="auth-done" hidden>
+          <div class="stamp">Application received</div>
+          <p>We’ve sent a message to <strong id="auth-done-email"></strong>. Open it to confirm your card, then come back and sign in.</p>
+          <button id="auth-done-btn" class="primary" type="button">Back to sign in</button>
+        </div>
       </section>
 
       <section id="library-section" hidden>
         <div id="continue-card" class="continue-card" hidden></div>
 
-        <div class="toolbar">
-          <button id="upload-btn" class="primary" type="button">+ Add books</button>
+        <div class="shelves-head">
+          <h2>Your shelves</h2>
+          <span id="book-count" class="muted small"></span>
+          <span class="spacer"></span>
           <input id="search-input" type="search" placeholder="Search your shelves…" aria-label="Search books" />
-          <span id="upload-status" class="muted small" role="status"></span>
+          <button id="upload-btn" class="dark" type="button">+ Add books</button>
         </div>
+        <p id="upload-status" class="muted small" role="status"></p>
 
         <div class="bookcase" id="bookcase">
           <div id="book-grid" class="book-grid"></div>

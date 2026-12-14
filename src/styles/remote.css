@@ -8,28 +8,26 @@ body.remote-page {
 .remote-page button, .remote-page input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
 .join { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
-.join img.logo { width: 68px; height: 68px; border-radius: 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }
-.join h1 { font-size: 28px; margin: 0; }
-.join h1 em { font-style: italic; color: var(--accent); }
+.join .wordmark { font-size: 52px; }
 .join p { margin: 0; }
-#code-input { font-size: 30px; letter-spacing: 0.3em; text-align: center; text-transform: uppercase; width: min(100%, 300px); padding: 12px; border-radius: 12px; border: 2px solid var(--brass); }
-#connect-btn { border-radius: 12px; padding: 14px 28px; font-weight: 600; }
+.join .serif-note { font: italic 400 20px var(--serif); color: var(--muted); margin-top: -8px; }
+#code-input { font: 600 30px ui-monospace, Menlo, monospace; letter-spacing: 0.3em; text-align: center; text-transform: uppercase; width: min(100%, 300px); padding: 12px; border: 2px solid var(--brass); border-radius: 14px; }
+#connect-btn { padding: 14px 30px; font-size: 17px; }
 
-.pad { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.pad { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px 12px 12px; }
 .pad-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.pad-top .wordmark { color: var(--fg); font-size: 18px; }
-.pad-top .wordmark img { width: 24px; height: 24px; }
-.pill { padding: 6px 12px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; color: var(--bad); }
+.pad-top .wordmark { font-size: 24px; }
+.pill { display: inline-block; padding: 5px 12px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; color: var(--bad); }
 .pill.good { color: var(--ok); }
-.book-title { font: 600 17px "Iowan Old Style", Palatino, Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.4em; }
+.book-title { font: 600 22px var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
 .pad-info { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 14px; min-height: 1.4em; }
 
-.pad .big { flex: 3; border-radius: 20px; background: var(--paper); border: 2px solid var(--brass); font-size: 34px; font-weight: 600; user-select: none; box-shadow: 0 4px 0 var(--brass); }
-.pad .big.secondary { flex: 1.6; font-size: 24px; }
+.pad .big { flex: 3; border-radius: 22px; background: var(--paper); border: 2px solid var(--brass); font: 600 36px var(--serif); user-select: none; box-shadow: 0 4px 0 var(--brass); }
+.pad .big.secondary { flex: 1.6; font-size: 26px; }
 .pad .big:active { background: var(--accent); color: #fff; box-shadow: none; transform: translateY(3px); }
 
 .row { display: flex; gap: 10px; }
-.pad .row button { flex: 1; padding: 12px 6px; border-radius: 14px; font-size: 16px; }
+.pad .row button { flex: 1; padding: 12px 6px; font-size: 16px; }
 #auto-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .pad .row .label { flex: 1.7; color: var(--muted); }
 .pad .row .label:disabled { opacity: 1; }

@@ -1,5 +1,5 @@
 /**
- * Everything that draws the reading screen: the page of text, the chapter list and the footer.
+ * Everything that draws the reading screen: the sheet of text, the chapter list and the page footer.
  * It also measures text on screen, which is how the paginator learns what fits on a page.
  */
 import { splitIntoPages } from "./paginator.js";
@@ -39,7 +39,7 @@ function createFitsOnPage(measureEl, pageEl, chapter) {
   };
 }
 
-export function createPageView({ pageEl, measureEl, chapterSelectEl, whereEl, percentEl, fillEl }) {
+export function createPageView({ pageEl, measureEl, chapterListEl, runningHeadEl, whereEl, percentEl, fillEl }) {
   return {
     /** @returns {number[]} first-paragraph index of every page of this chapter, at the current size */
     paginate(chapter) {
@@ -55,12 +55,26 @@ export function createPageView({ pageEl, measureEl, chapterSelectEl, whereEl, pe
       pageEl.scrollTop = 0;
     },
 
-    setChapters(chapters) {
-      chapterSelectEl.replaceChildren(...chapters.map((chapter, index) => new Option(chapter.title, String(index))));
+    /** Shows the book's name above the page and fills the chapter menu. */
+    setBook(book) {
+      runningHeadEl.textContent = book.title;
+      chapterListEl.replaceChildren(
+        ...book.chapters.map((chapter, index) => {
+          const item = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.index = String(index);
+          button.textContent = chapter.title;
+          item.append(button);
+          return item;
+        }),
+      );
     },
 
     renderStatus({ chapterIndex, where, percent }) {
-      chapterSelectEl.value = String(chapterIndex);
+      chapterListEl.querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-current", button.dataset.index === String(chapterIndex) ? "true" : "false");
+      });
       whereEl.textContent = where;
       percentEl.textContent = `${percent}%`;
       fillEl.style.width = `${percent}%`;

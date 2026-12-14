@@ -7,6 +7,7 @@ import { showToast } from "../lib/toast.js";
 import { toCoverJpeg } from "../lib/image.js";
 import { listBooks, listProgress, deleteBook, fetchCoverUrls, replaceCover } from "../lib/books-api.js";
 import { setupAuth } from "./auth-view.js";
+import { bindAccountMenu } from "./account-menu.js";
 import { createBookGrid } from "./book-grid.js";
 import { filterBooks } from "./book-filter.js";
 import { pickContinueReading, renderContinueCard } from "./continue-reading.js";
@@ -29,6 +30,7 @@ function main() {
   // Everything the page shows is drawn from this one object by render().
   const state = { userId: null, books: [], progress: {}, coverUrls: {}, query: "" };
   let bookWaitingForCover = null;
+  const account = bindAccountMenu({ button: $("#account-btn"), menu: $("#account-menu") });
 
   const grid = createBookGrid($("#book-grid"), {
     onOpen: openBook,
@@ -44,6 +46,7 @@ function main() {
     const visible = filterBooks(state.books, state.query);
 
     grid.render(visible, state.progress, state.coverUrls);
+    $("#book-count").textContent = hasBooks ? `${state.books.length} ${state.books.length === 1 ? "book" : "books"}` : "";
     $("#empty-hint").hidden = hasBooks;
     $("#search-input").hidden = !hasBooks;
     $("#no-match").hidden = !hasBooks || visible.length > 0;
@@ -116,6 +119,7 @@ function main() {
     supabase,
     onSession(session) {
       state.userId = session?.user.id ?? null;
+      account.showFor(session?.user.email ?? null);
       $("#auth-section").hidden = Boolean(session);
       $("#library-section").hidden = !session;
       if (session) {

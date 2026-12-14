@@ -4,14 +4,16 @@
  */
 
 export const THEMES = ["auto", "light", "sepia", "dark"];
+export const THEME_LABELS = ["Auto", "Paper", "Sepia", "Night"];
 export const WIDTHS = [
   { ch: 48, label: "Narrow" },
   { ch: 60, label: "Medium" },
   { ch: 74, label: "Wide" },
 ];
+export const BRIGHTNESS_STEP = 10;
 
-const LIMITS = { size: [14, 34], brightness: [30, 100] };
-const DEFAULTS = { size: 19, theme: 0, width: 1, brightness: 100 };
+const LIMITS = { size: [15, 36], brightness: [30, 100] };
+const DEFAULTS = { size: 21, theme: 0, width: 1, brightness: 100 };
 
 const clamp = (value, [min, max]) => Math.min(max, Math.max(min, value));
 
@@ -60,6 +62,8 @@ export function createPreferences({ store, root = document.documentElement, key 
     changeBrightness: (delta) => change("brightness", clamp(state.brightness + delta, LIMITS.brightness)),
     cycleWidth: () => change("width", (state.width + 1) % WIDTHS.length),
     cycleTheme: () => change("theme", (state.theme + 1) % THEMES.length),
+    setWidth: (index) => WIDTHS[index] && change("width", index),
+    setTheme: (index) => THEMES[index] && change("theme", index),
     onChange: (listener) => listeners.add(listener),
     apply: () => apply(null),
   };

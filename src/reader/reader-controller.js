@@ -35,7 +35,7 @@ export function createReaderController({ view, onPageShown = () => {} }) {
     open(book, { saved, saver: progressSaver }) {
       saver = progressSaver;
       session = new BookSession(book, (chapter) => view.paginate(chapter), saved);
-      view.setChapters(book.chapters);
+      view.setBook(book);
       render();
     },
     get isOpen() {

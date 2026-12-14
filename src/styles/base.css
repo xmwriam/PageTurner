@@ -1,22 +1,24 @@
 /*
- * Shared by every page: the colour themes, the reset, and the basic look of buttons and inputs.
- * Theme idea: a quiet old library: parchment and ink, dark wood, brass trim, oxblood leather.
+ * Shared by every page: colour themes, typography, reset, and the basic look of buttons and inputs.
+ * The idea: a quiet old library. Parchment and ink, oxblood leather, a little brass, EB Garamond type.
+ * There are no menu bars anywhere; anything extra floats over the page as small round buttons or pop-ups.
  */
 
 :root {
+  --serif: "EB Garamond", Garamond, "Times New Roman", serif;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+
   --desk: #efe6d3; /* page background */
   --paper: #fbf6ea; /* cards, inputs, the sheet you read on */
-  --fg: #2b2118; /* ink */
-  --muted: #7a6a58;
+  --fg: #2a1f17; /* ink */
+  --muted: #6b5a49;
   --line: #d8c8aa;
-  --bar: #3b2a1e; /* header and footer: dark wood */
-  --bar-fg: #f3e7d3;
+  --brown: #3b2a1e; /* the PageTurner wordmark and strong accents */
   --accent: #9c3d2e; /* oxblood: main buttons */
   --accent-fg: #fff;
   --brass: #b8893b;
-  --wall: #e1d2b3; /* behind the bookshelves */
   --shelf-top: #a4724a;
-  --shelf-bottom: #6d4527;
+  --shelf-bottom: #7a5030;
   --bad: #a8321f;
   --ok: #2e7d4f;
 
@@ -27,59 +29,43 @@
 }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 
-:root[data-theme="light"] { --desk: #efe6d3; --paper: #fbf6ea; --fg: #2b2118; --muted: #7a6a58; --line: #d8c8aa; --bar: #3b2a1e; --bar-fg: #f3e7d3; --accent: #9c3d2e; --brass: #b8893b; --wall: #e1d2b3; }
-:root[data-theme="sepia"] { --desk: #d9c7a0; --paper: #f1e4c3; --fg: #3c2c1b; --muted: #7d6a52; --line: #c4b085; --bar: #4a3320; --bar-fg: #f1e4c3; --accent: #8a3a24; --brass: #a97b2f; --wall: #cdb88d; }
-:root[data-theme="dark"] { --desk: #14100d; --paper: #1e1814; --fg: #e6dccb; --muted: #9a8d7a; --line: #3a2f27; --bar: #0d0a08; --bar-fg: #e6dccb; --accent: #c8764a; --brass: #c79a4b; --wall: #1a1410; --shelf-top: #6b4a32; --shelf-bottom: #3d2818; --bad: #e8826b; --ok: #6fcf97; }
+:root[data-theme="light"] { --desk: #efe6d3; --paper: #fbf6ea; --fg: #2a1f17; --muted: #6b5a49; --line: #d8c8aa; --brown: #3b2a1e; --accent: #9c3d2e; --brass: #b8893b; }
+:root[data-theme="sepia"] { --desk: #d9c7a0; --paper: #f1e4c3; --fg: #3c2c1b; --muted: #7d6a52; --line: #c4b085; --brown: #4a3320; --accent: #8a3a24; --brass: #a97b2f; }
+:root[data-theme="dark"] { --desk: #14100d; --paper: #1e1814; --fg: #e6dccb; --muted: #a09280; --line: #3a2f27; --brown: #e6dccb; --accent: #c8764a; --brass: #c79a4b; --shelf-top: #6b4a32; --shelf-bottom: #3d2818; --bad: #e8826b; --ok: #6fcf97; }
 
 /* "auto" theme: follow the device unless a theme was chosen explicitly */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="sepia"]) {
-    --desk: #14100d; --paper: #1e1814; --fg: #e6dccb; --muted: #9a8d7a; --line: #3a2f27; --bar: #0d0a08; --bar-fg: #e6dccb;
-    --accent: #c8764a; --brass: #c79a4b; --wall: #1a1410; --shelf-top: #6b4a32; --shelf-bottom: #3d2818; --bad: #e8826b; --ok: #6fcf97;
+    --desk: #14100d; --paper: #1e1814; --fg: #e6dccb; --muted: #a09280; --line: #3a2f27; --brown: #e6dccb;
+    --accent: #c8764a; --brass: #c79a4b; --shelf-top: #6b4a32; --shelf-bottom: #3d2818; --bad: #e8826b; --ok: #6fcf97;
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body {
-  background: var(--desk);
-  color: var(--fg);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-}
+body { background: var(--desk); color: var(--fg); font: 15px/1.45 var(--sans); }
 
 button, input, select {
   font: inherit;
   color: var(--fg);
   background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 7px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 16px;
 }
-button, select { cursor: pointer; }
-button:hover, select:hover { border-color: var(--brass); }
-button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--brass); }
+button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 button:disabled { opacity: 0.5; cursor: default; }
-button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
 button.primary:hover { filter: brightness(1.1); }
+button.dark { background: var(--brown); color: var(--paper); border-color: var(--brown); font-weight: 600; }
+button.link { background: none; border: 0; padding: 4px 2px; text-decoration: underline; font-weight: 500; }
 
-/* serif for anything "bookish" */
-h1, h2, .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: 600; margin: 0 0 8px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0 0 8px; }
 
-/* ---- header: dark wood with a brass edge, and the PageTurner wordmark ---- */
-.topbar {
-  background: linear-gradient(#4a3425, var(--bar));
-  color: var(--bar-fg);
-  border-bottom: 3px solid var(--brass);
-  padding: 8px 14px;
-  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-}
-.topbar button, .topbar select { background: rgba(255, 255, 255, 0.08); color: var(--bar-fg); border-color: rgba(243, 231, 211, 0.28); }
-.topbar button:hover, .topbar select:hover { border-color: var(--brass); }
-.topbar option { color: #222; background: #fff; }
-
-.wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--bar-fg); text-decoration: none; font: 600 22px/1 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; letter-spacing: 0.01em; }
-.wordmark img { width: 30px; height: 30px; display: block; }
-.wordmark em { font-style: italic; color: var(--brass); }
+/* The word "PageTurner": always one colour, always plain Garamond. */
+.wordmark { font: 500 26px/1 var(--serif); color: var(--brown); letter-spacing: 0.01em; text-decoration: none; }
 
 .grp { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .grp.centered { justify-content: center; }
@@ -89,12 +75,14 @@ h1, h2, .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, 
 .error { color: var(--bad); min-height: 1.3em; font-size: 14px; margin: 0; }
 [hidden] { display: none !important; }
 
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
 /* ---- small pop-up message at the bottom of the screen ---- */
 #toast {
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 60;
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-  background: var(--bar); color: var(--bar-fg); border: 1px solid var(--brass); border-radius: 999px;
-  padding: 9px 18px; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  background: var(--brown); color: var(--paper); border-radius: 999px;
+  padding: 10px 20px; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
   transition: opacity 0.2s, transform 0.2s; max-width: 90vw; text-align: center;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }

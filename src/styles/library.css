@@ -1,68 +1,93 @@
 @import "./base.css";
 
 .library-page { min-height: 100%; height: auto; }
-.library-main { max-width: 1100px; margin: 0 auto; padding: 22px 16px 60px; }
+.library-main { max-width: 1120px; margin: 0 auto; padding: 8px 20px 70px; }
 
-/* ---- sign-in: a library card ---- */
+/* ---- title and account ---- */
+.masthead { text-align: center; padding: 44px 16px 6px; }
+.masthead .wordmark { font-size: clamp(44px, 8vw, 66px); font-weight: 500; margin: 0; display: block; }
+.tagline { font: italic 400 20px var(--serif); color: var(--muted); margin: 8px 0 0; }
+
+.account-btn { position: fixed; top: 24px; right: 24px; z-index: 20; width: 42px; height: 42px; padding: 0; font: 500 20px var(--serif); color: var(--brown); border-color: var(--brown); }
+.account-menu { position: fixed; top: 74px; right: 24px; z-index: 20; min-width: 200px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 12px 30px rgba(60, 40, 20, 0.25); display: flex; flex-direction: column; gap: 10px; }
+.account-menu p { margin: 0; word-break: break-all; }
+
+/* ---- sign-in: a library card that turns into an application form ---- */
 .library-card {
-  max-width: 380px; margin: 7vh auto 0; padding: 22px 26px 26px;
-  background: var(--paper); border: 2px solid var(--brass); border-radius: 10px;
-  box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--line), 0 14px 34px rgba(0, 0, 0, 0.22);
-  display: flex; flex-direction: column; gap: 10px;
-  background-image: repeating-linear-gradient(transparent 0 27px, rgba(184, 137, 59, 0.16) 27px 28px);
+  max-width: 760px; margin: 34px auto 0; padding: 24px 36px 22px;
+  background: var(--paper); border: 2px solid var(--fg); border-radius: 22px; box-shadow: 8px 10px 0 var(--line);
 }
-.library-card .card-title { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--brass); padding-bottom: 10px; margin-bottom: 4px; }
-.library-card .card-title img { width: 40px; height: 40px; }
-.library-card .card-title strong { font: 600 26px/1 "Iowan Old Style", Palatino, Georgia, serif; }
-.library-card .card-title strong em { font-style: italic; color: var(--accent); }
-.library-card .card-title small { display: block; font: 600 10px/1.4 system-ui, sans-serif; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); }
-.library-card p { margin: 0; }
-.library-card input { background: rgba(255, 255, 255, 0.6); }
+.library-card.turn { animation: card-turn 0.45s ease; }
+@keyframes card-turn { 0% { transform: perspective(900px) rotateX(0); } 45% { transform: perspective(900px) rotateX(-9deg) scale(0.985); } 100% { transform: perspective(900px) rotateX(0); } }
+
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--fg); padding-bottom: 8px; }
+.card-title { font: 700 clamp(30px, 6vw, 50px)/1.1 var(--serif); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.card-sub { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.card-body { display: flex; gap: 32px; margin-top: 18px; }
+.card-photo { flex: none; width: 140px; height: 160px; border: 2px solid var(--fg); border-radius: 10px; background: var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.card-photo img { width: 72px; height: 72px; border-radius: 14px; }
+.card-photo span { font: italic 400 17px var(--serif); }
+.card-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.card-fields > p { margin: 0; }
+.field { display: block; }
+.field > span { display: block; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.field input { display: block; width: 100%; border: 0; border-bottom: 2px solid var(--fg); border-radius: 0; background: transparent; font: 400 28px var(--serif); padding: 4px 0; }
+.field input.handwritten { font-style: italic; }
+.field input:focus-visible { outline: none; border-bottom-color: var(--accent); }
+.card-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 2px; }
+.card-actions .primary { padding: 13px 26px; font-size: 16px; }
+.card-foot { display: flex; align-items: center; gap: 16px; border-top: 2px solid var(--fg); margin-top: 16px; padding-top: 12px; }
+.barcode { flex: 1; height: 24px; background: repeating-linear-gradient(90deg, var(--fg) 0 3px, transparent 3px 6px, var(--fg) 6px 7px, transparent 7px 12px, var(--fg) 12px 16px, transparent 16px 19px); }
+.auth-done { text-align: center; padding: 18px 10px 8px; }
+.auth-done p { font: 400 21px/1.4 var(--serif); margin: 14px 0 20px; }
+.stamp { display: inline-block; border: 3px solid var(--accent); color: var(--accent); border-radius: 8px; padding: 6px 16px; font: 700 26px var(--serif); letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-4deg); }
+
+@media (max-width: 640px) {
+  .card-body { flex-direction: column; }
+  .card-photo { width: 100%; height: auto; flex-direction: row; padding: 10px; justify-content: flex-start; }
+  .library-card { padding: 20px 20px 18px; }
+}
 
 /* ---- "continue reading" ---- */
-.continue-card {
-  display: flex; gap: 16px; align-items: center; padding: 14px 16px; margin-bottom: 22px;
-  background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--brass); border-radius: 10px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
-}
-.continue-card .thumb { position: relative; flex: none; width: 54px; aspect-ratio: 2 / 3; border-radius: 3px 5px 5px 3px; overflow: hidden; box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.35); }
+.continue-card { max-width: 720px; margin: 26px auto 0; display: flex; gap: 18px; align-items: center; padding: 12px 20px 12px 12px; background: var(--paper); border: 1.5px solid var(--fg); border-radius: 16px; box-shadow: 5px 6px 0 var(--line); }
+.continue-card .thumb { position: relative; flex: none; width: 52px; aspect-ratio: 2 / 3; border-radius: 2px 5px 5px 2px; overflow: hidden; box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.35); }
 .continue-card .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.continue-card .eyebrow { font: 600 11px/1 system-ui, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brass); }
-.continue-card h2 { font-size: 20px; margin: 4px 0 2px; }
-.continue-card p { margin: 0 0 10px; }
 .continue-card .info { flex: 1; min-width: 0; }
+.continue-card .eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.continue-card h2 { font-size: 26px; line-height: 1.1; margin: 2px 0; }
+.continue-card p { margin: 0 0 10px; }
+@media (max-width: 560px) { .continue-card { flex-wrap: wrap; } .continue-card .info { flex-basis: 60%; } }
 
-/* ---- toolbar ---- */
-.toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
-.toolbar input[type="search"] { flex: 1; min-width: 160px; max-width: 320px; }
-#upload-status { flex-basis: 100%; min-height: 1.3em; }
+/* ---- shelves header ---- */
+.shelves-head { display: flex; align-items: center; gap: 14px; margin: 40px 0 6px; flex-wrap: wrap; }
+.shelves-head h2 { font-size: 32px; margin: 0; }
+.spacer { flex: 1; }
+.shelves-head input[type="search"] { width: 260px; max-width: 100%; border-color: var(--fg); }
+#upload-status { min-height: 1.4em; margin: 0 0 14px; }
 
-/* ---- the bookcase ---- */
-.bookcase {
-  background: var(--wall); border: 12px solid var(--shelf-bottom); border-top-color: var(--shelf-top); border-radius: 6px;
-  padding: 26px 6px 6px; box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.22), 0 8px 24px rgba(0, 0, 0, 0.18);
-}
-.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); row-gap: 30px; column-gap: 0; }
+/* ---- the shelves ---- */
+.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); row-gap: 34px; column-gap: 0; }
 .book-card { display: flex; flex-direction: column; padding: 0 14px; min-width: 0; }
 
 .cover {
-  position: relative; aspect-ratio: 2 / 3; border-radius: 3px 8px 8px 3px; padding: 14px 12px;
-  display: flex; flex-direction: column; justify-content: space-between; color: #fff; overflow: hidden; cursor: pointer;
+  position: relative; aspect-ratio: 2 / 3; border-radius: 2px 6px 6px 2px; padding: 14px 12px 12px 18px;
+  display: flex; flex-direction: column; justify-content: space-between; color: #fbf6ea; overflow: hidden; cursor: pointer;
   box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.4), inset 6px 0 0 rgba(0, 0, 0, 0.2);
   transition: transform 0.15s;
 }
 .cover:hover { transform: translateY(-4px); }
-.cover b { font: 600 17px/1.2 "Iowan Old Style", Palatino, Georgia, serif; word-break: break-word; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-.cover span { font-size: 12px; opacity: 0.88; }
+/* a thin inner frame, like a printed jacket */
+.cover:not(:has(.cover-img))::before { content: ""; position: absolute; inset: 7px 7px 7px 12px; border: 1px solid rgba(255, 255, 255, 0.34); pointer-events: none; }
+.cover b { position: relative; font: 600 22px/1.08 var(--serif); word-break: break-word; }
+.cover span { position: relative; font-size: 11px; letter-spacing: 0.05em; }
 .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* a soft "spine" shading over real cover images */
 .cover:has(.cover-img)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.32), rgba(255, 255, 255, 0.14) 6%, transparent 13%); pointer-events: none; }
 
-/* the wooden shelf each row of books stands on; neighbouring planks join up */
-.shelf { height: 14px; margin: 0 -14px 10px; background: linear-gradient(var(--shelf-top), var(--shelf-bottom)); box-shadow: 0 7px 8px -4px rgba(0, 0, 0, 0.4); }
+/* each book stands on a wooden plank; neighbouring planks join up into one shelf */
+.shelf { height: 12px; margin: 0 -14px 10px; background: linear-gradient(var(--shelf-top), var(--shelf-bottom)); box-shadow: 0 12px 14px -8px rgba(60, 40, 20, 0.45); }
 
 .caption { display: flex; flex-direction: column; min-height: 2.6em; }
-.caption strong { font: 600 14px/1.25 "Iowan Old Style", Palatino, Georgia, serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.caption strong { font: 600 17px/1.2 var(--serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .caption small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .read-bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 5px 0 8px; }
@@ -70,14 +95,10 @@
 .row { display: flex; gap: 6px; margin-top: auto; }
 .row button { flex: 1; padding: 5px 4px; font-size: 12px; }
 
-.empty-shelf { text-align: center; padding: 34px 20px 28px; }
-.empty-shelf h2 { font-size: 22px; }
+.empty-shelf { text-align: center; padding: 30px 20px 10px; }
+.empty-shelf h2 { font-size: 28px; }
 .empty-shelf p { margin: 0 0 14px; }
-.empty-shelf .shelf { margin: 22px -6px 0; }
+.empty-shelf .shelf { margin: 28px 0 0; }
 
 /* drag-and-drop hint */
-#drop-overlay {
-  position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
-  background: rgba(59, 42, 30, 0.82); color: var(--bar-fg); font: 600 26px "Iowan Old Style", Palatino, Georgia, serif;
-  border: 4px dashed var(--brass); margin: 14px; border-radius: 16px; pointer-events: none;
-}
+#drop-overlay { position: fixed; inset: 14px; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(59, 42, 30, 0.85); color: #f3e7d3; font: 600 30px var(--serif); border: 4px dashed var(--brass); border-radius: 16px; pointer-events: none; }

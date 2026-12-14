@@ -3,49 +3,90 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#3b2a1e" />
+    <meta name="theme-color" content="#efe6d3" />
     <title>PageTurner · Reader</title>
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600&display=swap" />
   </head>
   <body class="reader-page">
-    <header class="topbar">
-      <div class="grp">
-        <a class="wordmark" id="library-link" href="./" title="Back to your library"><img src="/logo.svg" alt="" />Page<em>Turner</em></a>
-        <button id="open-btn" type="button" title="Open a book from a .json file">Open file</button>
-        <select id="chapter-select" aria-label="Chapter"></select>
+    <!-- No menu bar: a back link and three round buttons float over the page. -->
+    <a id="library-link" class="floating back-link" href="./" title="Back to your library"><span aria-hidden="true">←</span><span class="wordmark">PageTurner</span></a>
+    <div class="floating controls">
+      <button id="chapters-btn" class="round" type="button" aria-label="Chapters" aria-haspopup="true">☰</button>
+      <button id="settings-btn" class="round" type="button" aria-label="Reading settings" aria-haspopup="true">Aa</button>
+      <button id="fullscreen-btn" class="round" type="button" aria-label="Full screen">⤢</button>
+    </div>
+
+    <div id="chapters-panel" class="popover" hidden>
+      <h3>Chapters</h3>
+      <ol id="chapter-list" class="chapter-list"></ol>
+    </div>
+
+    <div id="settings-panel" class="popover" hidden>
+      <div class="setting">
+        <span class="setting-label">Text size</span>
+        <div class="stepper">
+          <button id="zoom-out-btn" type="button" aria-label="Smaller text">A−</button>
+          <span id="size-label" class="stepper-value">21</span>
+          <button id="zoom-in-btn" type="button" aria-label="Larger text">A+</button>
+        </div>
       </div>
-      <div class="grp">
-        <button id="zoom-out-btn" type="button" aria-label="Smaller text">A−</button>
-        <button id="zoom-in-btn" type="button" aria-label="Larger text">A+</button>
-        <button id="width-btn" type="button">Width</button>
-        <button id="auto-btn" type="button">Auto: off</button>
-        <button id="pair-btn" type="button">Pair remote</button>
-        <button id="theme-btn" type="button">Theme</button>
-        <button id="focus-btn" type="button" title="Hide the bars (F)">Focus</button>
+      <div class="setting">
+        <span class="setting-label">Page width</span>
+        <div class="segmented" role="group" aria-label="Page width">
+          <button type="button" data-width="0">Narrow</button>
+          <button type="button" data-width="1">Medium</button>
+          <button type="button" data-width="2">Wide</button>
+        </div>
       </div>
-    </header>
+      <div class="setting">
+        <span class="setting-label">Theme</span>
+        <div class="swatches" role="group" aria-label="Theme">
+          <button type="button" class="swatch" data-theme-index="0" aria-label="Auto (follows your device)" title="Auto"></button>
+          <button type="button" class="swatch" data-theme-index="1" aria-label="Paper" title="Paper"></button>
+          <button type="button" class="swatch" data-theme-index="2" aria-label="Sepia" title="Sepia"></button>
+          <button type="button" class="swatch" data-theme-index="3" aria-label="Night" title="Night"></button>
+        </div>
+      </div>
+      <div class="setting">
+        <span class="setting-label">Brightness</span>
+        <div class="stepper">
+          <button id="bright-down-btn" type="button" aria-label="Dimmer">☀ −</button>
+          <span id="bright-label" class="stepper-value">100%</span>
+          <button id="bright-up-btn" type="button" aria-label="Brighter">☀ +</button>
+        </div>
+      </div>
+      <div class="setting">
+        <span class="setting-label">Auto-turn</span>
+        <div class="stepper">
+          <button id="auto-slower-btn" type="button">Slower</button>
+          <button id="auto-btn" type="button" aria-pressed="false">Off · 30 s</button>
+          <button id="auto-faster-btn" type="button">Faster</button>
+        </div>
+      </div>
+      <button id="pair-btn" class="primary wide" type="button">Pair a phone remote</button>
+    </div>
 
     <main id="stage">
-      <div id="page" class="reading-text" tabindex="0"></div>
-    </main>
-
-    <footer class="statusbar">
-      <div class="progress"><div id="progress-fill"></div></div>
-      <div class="status-row">
-        <span id="where"></span>
-        <span id="awake"></span>
-        <span id="percent"></span>
+      <div id="sheet">
+        <div id="running-head" class="running-head"></div>
+        <div id="page" class="reading-text" tabindex="0"></div>
+        <div class="folio">
+          <span id="where"></span>
+          <span class="progress"><span id="progress-fill"></span></span>
+          <span id="awake"></span>
+          <span id="percent"></span>
+        </div>
       </div>
-    </footer>
+    </main>
 
     <!-- First screen: pick a book. Also used for the "loading" and "error" messages. -->
     <div id="welcome" class="overlay solid">
       <div class="welcome-card">
         <div id="welcome-start">
-          <div class="brand">
-            <img src="/logo.svg" alt="" />
-            <h1>Page<em>Turner</em></h1>
-          </div>
+          <h1 class="wordmark">PageTurner</h1>
           <p class="muted">Pick a book from your library, or try a short sample. Arrow keys, space, or tapping the page edges turn pages.</p>
           <div class="actions">
             <button id="welcome-library-btn" class="primary" type="button">Go to my library</button>
@@ -54,10 +95,8 @@
           </div>
         </div>
         <div id="welcome-loading" hidden>
-          <div class="brand">
-            <img src="/logo.svg" alt="" />
-            <h1>Opening your book…</h1>
-          </div>
+          <h1 class="wordmark">PageTurner</h1>
+          <p class="muted">Opening your book…</p>
         </div>
         <div id="welcome-error" hidden>
           <h1>Couldn’t open book</h1>
@@ -70,7 +109,7 @@
     <!-- "Pair a remote" pop-up: QR code, typing code and status. -->
     <div id="pairing" class="overlay" hidden>
       <div class="card">
-        <h2>Pair a remote</h2>
+        <h2>Pair a phone remote</h2>
         <div id="pair-qr"></div>
         <div id="pair-code"></div>
         <div id="pair-note" class="muted tiny"></div>
@@ -86,7 +125,7 @@
 
     <!-- Invisible copy of the page, used to measure how much text fits. -->
     <div id="measure" class="reading-text" aria-hidden="true"></div>
-    <!-- Dark layer used for the phone's brightness buttons. -->
+    <!-- Dark layer used for the brightness control. -->
     <div id="dim"></div>
 
     <input id="file-input" type="file" accept=".json,application/json" hidden />
