@@ -16,8 +16,16 @@ export function pickContinueReading(books, progressByBook) {
 /** @param {HTMLElement} element  @param {{ book: object, progress: object } | null} pick */
 export function renderContinueCard(element, pick, coverUrl) {
   element.hidden = !pick;
-  if (!pick) return;
+  if (!pick) {
+    element.replaceChildren();
+    return;
+  }
   const { book, progress } = pick;
+  const totalChapters = Math.max(0, Number(book.chapter_count) || 0);
+  const chapterNumber = totalChapters > 0 ? Math.min(Math.max(1, (progress.chapter ?? 0) + 1), totalChapters) : 1;
+  const where = totalChapters > 0 ? `Chapter ${chapterNumber} of ${totalChapters}` : "In progress";
+  const subtitle = [book.author, where].filter(Boolean).join(" · ");
+
   element.innerHTML = `
     <div class="thumb" style="background:${coverGradient(book.title)}">
       ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="" />` : ""}
@@ -25,7 +33,7 @@ export function renderContinueCard(element, pick, coverUrl) {
     <div class="info">
       <span class="eyebrow">Continue reading</span>
       <h2>${escapeHtml(book.title)}</h2>
-      <p class="muted small">${escapeHtml(book.author ?? "")} · Chapter ${progress.chapter + 1} of ${book.chapter_count}</p>
+      <p class="muted small">${escapeHtml(subtitle)}</p>
       <button class="primary" type="button" data-id="${escapeHtml(book.id)}">Continue</button>
     </div>`;
 }

@@ -30,6 +30,7 @@ function main() {
   // Everything the page shows is drawn from this one object by render().
   const state = { userId: null, books: [], progress: {}, coverUrls: {}, query: "" };
   let bookWaitingForCover = null;
+  let uploading = false;
   const account = bindAccountMenu({ button: $("#account-btn"), menu: $("#account-menu") });
 
   const grid = createBookGrid($("#book-grid"), {
@@ -56,6 +57,17 @@ function main() {
     renderContinueCard($("#continue-card"), pick, pick && state.coverUrls[pick.book.id]);
   }
 
+  function clearLibraryState() {
+    state.books = [];
+    state.progress = {};
+    state.coverUrls = {};
+    state.query = "";
+    bookWaitingForCover = null;
+    $("#search-input").value = "";
+    setStatus("");
+    render();
+  }
+
   async function refresh() {
     try {
       const [books, progress] = await Promise.all([listBooks(supabase), listProgress(supabase)]);
@@ -79,30 +91,44 @@ function main() {
     await refresh();
   }
 
+  function setUploading(busy) {
+    uploading = busy;
+    $("#upload-btn").disabled = busy;
+    $("#empty-upload-btn").disabled = busy;
+  }
+
   async function addFiles(files) {
+    if (!state.userId) return;
+    if (uploading) {
+      showToast("Please wait for the current upload to finish.");
+      return;
+    }
     const supported = files.filter((file) => SUPPORTED_FILE.test(file.name));
     if (supported.length < files.length) showToast("Only EPUB and PDF files can be added.");
-    if (supported.length === 0 || !state.userId) return;
+    if (supported.length === 0) return;
 
-    $("#upload-btn").disabled = true;
-    await uploadFiles({
-      files: supported,
-      supabase,
-      userId: state.userId,
-      onStatus: setStatus,
-      onBookAdded: async (book) => {
-        await refresh();
-        showToast(`Added “${book.title}”`);
-      },
-      onFailed: (fileName, message) => showToast(`${fileName}: ${message}`, 5000),
-    });
-    $("#upload-btn").disabled = false;
+    setUploading(true);
+    try {
+      await uploadFiles({
+        files: supported,
+        supabase,
+        userId: state.userId,
+        onStatus: setStatus,
+        onBookAdded: async (book) => {
+          await refresh();
+          showToast(`Added “${book.title}”`);
+        },
+        onFailed: (fileName, message) => showToast(`${fileName}: ${message}`, 5000),
+      });
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function changeCover(file) {
     const book = bookWaitingForCover;
     bookWaitingForCover = null;
-    if (!file || !book) return;
+    if (!file || !book || !state.userId) return;
 
     const cover = await toCoverJpeg(file);
     if (!cover) return showToast("Couldn’t read that picture. Try a JPEG or PNG.");
@@ -118,11 +144,18 @@ function main() {
   setupAuth({
     supabase,
     onSession(session) {
-      state.userId = session?.user.id ?? null;
+      const nextUserId = session?.user.id ?? null;
+      const userChanged = nextUserId !== state.userId;
+      state.userId = nextUserId;
       account.showFor(session?.user.email ?? null);
       $("#auth-section").hidden = Boolean(session);
       $("#library-section").hidden = !session;
-      if (session) {
+
+      if (!session) {
+        if (userChanged) clearLibraryState();
+        return;
+      }
+      if (userChanged) {
         setStatus("Loading your shelves…");
         setTimeout(refresh, 0); // never await Supabase calls inside the auth callback
       }
@@ -130,7 +163,7 @@ function main() {
   });
 
   // ---- buttons and input ---------------------------------------------------------------------
-  const chooseFiles = () => $("#file-input").click();
+  const chooseFiles = () => !uploading && $("#file-input").click();
   $("#upload-btn").addEventListener("click", chooseFiles);
   $("#empty-upload-btn").addEventListener("click", chooseFiles);
   $("#file-input").addEventListener("change", (event) => {
@@ -147,12 +180,18 @@ function main() {
     state.query = event.target.value;
     render();
   });
-  $("#continue-card").addEventListener("click", (event) => {
+  const continueCard = $("#continue-card");
+  continueCard.addEventListener("click", (event) => {
     const bookId = event.target.closest("[data-id]")?.dataset.id;
     if (bookId) openBook(bookId);
   });
+  continueCard.addEventListener("error", (event) => event.target.tagName === "IMG" && event.target.remove(), true);
 
-  bindDropZone({ overlay: $("#drop-overlay"), onFiles: addFiles });
+  bindDropZone({
+    overlay: $("#drop-overlay"),
+    onFiles: addFiles,
+    isEnabled: () => Boolean(state.userId) && !uploading,
+  });
 }
 
 main();

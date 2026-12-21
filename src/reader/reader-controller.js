@@ -33,11 +33,13 @@ export function createReaderController({ view, onPageShown = () => {} }) {
 
   return {
     open(book, { saved, saver: progressSaver }) {
+      saver?.flush?.();
       saver = progressSaver;
       session = new BookSession(book, (chapter) => view.paginate(chapter), saved);
       view.setBook(book);
       render();
     },
+    flushProgress: () => saver?.flush?.(),
     get isOpen() {
       return session !== null;
     },

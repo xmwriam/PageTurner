@@ -83,7 +83,7 @@
     </main>
 
     <!-- First screen: pick a book. Also used for the "loading" and "error" messages. -->
-    <div id="welcome" class="overlay solid">
+    <div id="welcome" class="overlay solid" role="dialog" aria-modal="true" aria-label="Choose a book">
       <div class="welcome-card">
         <div id="welcome-start">
           <h1 class="wordmark">PageTurner</h1>
@@ -107,9 +107,9 @@
     </div>
 
     <!-- "Pair a remote" pop-up: QR code, typing code and status. -->
-    <div id="pairing" class="overlay" hidden>
+    <div id="pairing" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pair-heading" hidden>
       <div class="card">
-        <h2>Pair a phone remote</h2>
+        <h2 id="pair-heading">Pair a phone remote</h2>
         <div id="pair-qr"></div>
         <div id="pair-code"></div>
         <div id="pair-note" class="muted tiny"></div>

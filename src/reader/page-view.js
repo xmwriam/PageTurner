@@ -34,7 +34,16 @@ function createFitsOnPage(measureEl, pageEl, chapter) {
 
   return (from, to) => {
     if (from !== measuredFrom) startMeasuring(from);
-    while (measuredTo < to) measureEl.append(paragraphElement(chapter.paragraphs[measuredTo++]));
+    if (measuredTo < to) {
+      const fragment = document.createDocumentFragment();
+      while (measuredTo < to) fragment.append(paragraphElement(chapter.paragraphs[measuredTo++]));
+      measureEl.append(fragment);
+    } else {
+      while (measuredTo > to) {
+        measureEl.lastElementChild?.remove();
+        measuredTo--;
+      }
+    }
     return measureEl.scrollHeight <= pageEl.clientHeight;
   };
 }

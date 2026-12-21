@@ -6,6 +6,8 @@ const PREV_KEYS = new Set(["ArrowLeft", "PageUp"]);
 const TAP_ZONE = 0.3; // the outer 30% on each side of the page turns it
 const RESIZE_DELAY_MS = 150;
 const isPlainKey = (event) => !event.ctrlKey && !event.metaKey && !event.altKey;
+const isEditableTarget = (target) =>
+  Boolean(target?.isContentEditable || target?.closest?.("input, textarea, select"));
 
 /**
  * @param {{
@@ -14,13 +16,20 @@ const isPlainKey = (event) => !event.ctrlKey && !event.metaKey && !event.altKey;
  *     next: Function, prev: Function, zoomIn: Function, zoomOut: Function, repaginate: Function,
  *     toggleFullscreen: Function, escape: Function
  *   },
+ *   isBlocked?: () => boolean,
  *   onActivity?: Function
  * }} options
  */
-export function bindReaderInput({ pageEl, actions, onActivity = () => {} }) {
+export function bindReaderInput({ pageEl, actions, isBlocked = () => false, onActivity = () => {} }) {
   document.addEventListener("keydown", (event) => {
     onActivity();
-    if (event.target.tagName === "SELECT") return; // arrow keys belong to the chapter menu then
+    if (event.key === "Escape") {
+      actions.escape();
+      return;
+    }
+    if (isBlocked() || !isPlainKey(event) || isEditableTarget(event.target)) return;
+    // Let Space activate a focused button or link instead of turning the page behind it.
+    if (event.key === " " && event.target?.closest?.("button, a, [role='button']")) return;
 
     if (NEXT_KEYS.has(event.key)) {
       event.preventDefault();
@@ -32,10 +41,8 @@ export function bindReaderInput({ pageEl, actions, onActivity = () => {} }) {
       actions.zoomIn();
     } else if (event.key === "-") {
       actions.zoomOut();
-    } else if ((event.key === "f" || event.key === "F") && isPlainKey(event)) {
+    } else if (event.key === "f" || event.key === "F") {
       actions.toggleFullscreen();
-    } else if (event.key === "Escape") {
-      actions.escape();
     }
   });
 

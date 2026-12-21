@@ -53,13 +53,17 @@ function main() {
 
   async function joinWithCode(rawCode) {
     if (!supabase) return showJoinMessage("Add your Supabase settings (see .env.example) first.");
+    const button = $("#connect-btn");
+    if (button.disabled) return;
+    button.disabled = true;
     showJoinMessage("Checking code…");
     try {
       connect(await claimSecret(supabase, rawCode));
       showJoinMessage("");
     } catch (error) {
-      if (!(error instanceof PairingError)) throw error;
-      showJoinMessage(error.message);
+      showJoinMessage(error instanceof PairingError ? error.message : "Couldn’t connect right now. Check your internet connection.");
+    } finally {
+      button.disabled = false;
     }
   }
 
@@ -86,7 +90,10 @@ function main() {
 
   // Opened from the QR code: the secret is in the address.
   const secretFromQr = readUrlParam("s");
-  if (secretFromQr && supabase) connect(secretFromQr);
+  if (secretFromQr) {
+    if (supabase) connect(secretFromQr);
+    else showJoinMessage("Add your Supabase settings (see .env.example) first.");
+  }
 }
 
 main();

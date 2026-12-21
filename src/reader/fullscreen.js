@@ -36,12 +36,21 @@ export function createFullscreen({ button, onLayoutChange = () => {}, root = doc
     onLayoutChange();
   });
 
-  // In full screen the buttons are invisible; moving the mouse shows them for a moment.
-  document.addEventListener("mousemove", () => {
+  function revealTemporarily() {
     if (!document.fullscreenElement) return;
     body.classList.add("reveal");
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => body.classList.remove("reveal"), REVEAL_MS);
+  }
+
+  // In full screen the buttons are invisible; moving the mouse, tapping, or tabbing reveals them.
+  document.addEventListener("mousemove", revealTemporarily);
+  document.addEventListener("touchstart", revealTemporarily, { passive: true });
+  document.addEventListener("focusin", (event) => {
+    if (document.fullscreenElement && event.target?.closest?.(".floating, .popover")) {
+      clearTimeout(hideTimer);
+      body.classList.add("reveal");
+    }
   });
 
   return {

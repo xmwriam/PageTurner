@@ -35,11 +35,13 @@ const MODES = {
  */
 export function setupAuth({ supabase, onSession }) {
   const card = $("#auth-section");
+  const form = $("#auth-form");
   let mode = "sign-in";
+  let wasSignedIn = false;
 
   const showError = (text) => ($("#auth-error").textContent = text ? friendlyAuthError(text) : "");
 
-  function setMode(next) {
+  function setMode(next, { animate = true } = {}) {
     mode = next;
     const copy = MODES[mode];
     card.dataset.mode = mode;
@@ -53,20 +55,22 @@ export function setupAuth({ supabase, onSession }) {
     $("#password-input").autocomplete = copy.passwordAutocomplete;
     showError("");
 
-    // restart the "card turns over" animation
-    card.classList.remove("turn");
-    void card.offsetWidth;
-    card.classList.add("turn");
+    if (animate) {
+      // restart the "card turns over" animation
+      card.classList.remove("turn");
+      void card.offsetWidth;
+      card.classList.add("turn");
+    }
   }
 
   function showForm() {
-    $("#auth-form").hidden = false;
+    form.hidden = false;
     $("#auth-done").hidden = true;
   }
 
   function showApplicationReceived(email) {
     $("#auth-done-email").textContent = email;
-    $("#auth-form").hidden = true;
+    form.hidden = true;
     $("#auth-done").hidden = false;
   }
 
@@ -86,7 +90,6 @@ export function setupAuth({ supabase, onSession }) {
     if (problem) return;
 
     const button = $("#auth-submit-btn");
-    const label = button.textContent;
     button.disabled = true;
     button.textContent = "One moment…";
     try {
@@ -98,28 +101,32 @@ export function setupAuth({ supabase, onSession }) {
         if (error) showError(error.message);
         else if (!data.session) showApplicationReceived(email); // the email still has to be confirmed
       }
+    } catch (error) {
+      showError(error?.message || "Can’t reach the server. Check your internet connection.");
     } finally {
       button.disabled = false;
-      button.textContent = label;
+      button.textContent = MODES[mode].action;
     }
   }
 
   supabase.auth.onAuthStateChange((_event, session) => {
-    if (!session) {
+    const signedIn = Boolean(session);
+    if (!signedIn && wasSignedIn) {
       showForm();
-      setMode("sign-in");
+      setMode("sign-in", { animate: false });
     }
+    wasSignedIn = signedIn;
     onSession(session);
   });
 
-  $("#auth-submit-btn").addEventListener("click", submit);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    submit();
+  });
   $("#mode-toggle-btn").addEventListener("click", () => setMode(mode === "sign-in" ? "sign-up" : "sign-in"));
   $("#auth-done-btn").addEventListener("click", () => {
     showForm();
     setMode("sign-in");
   });
-  for (const id of ["#password-input", "#confirm-input"]) {
-    $(id).addEventListener("keydown", (event) => event.key === "Enter" && submit());
-  }
   $("#sign-out-btn").addEventListener("click", () => supabase.auth.signOut());
 }

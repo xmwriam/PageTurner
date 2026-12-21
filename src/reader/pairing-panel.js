@@ -36,6 +36,7 @@ export function pairingNoteText({ code, remoteUrl }) {
 export function createPairingPanel({ host, unavailableReason = null, remoteBaseUrl = "" }) {
   const root = $("#pairing");
   let drawnSecret = null;
+  let returnFocusTo = null;
 
   function drawQr(secret, code) {
     const remoteUrl = buildRemoteUrl({ secret, baseUrl: remoteBaseUrl, currentHref: location.href });
@@ -62,9 +63,15 @@ export function createPairingPanel({ host, unavailableReason = null, remoteBaseU
     else if (state.secret !== drawnSecret) drawQr(state.secret, state.code);
   }
 
+  function close() {
+    if (root.hidden) return;
+    root.hidden = true;
+    returnFocusTo?.focus?.();
+    returnFocusTo = null;
+  }
+
   $("#pair-new-btn").addEventListener("click", () => host?.start());
   $("#pair-stop-btn").addEventListener("click", () => host?.stop());
-  const close = () => (root.hidden = true);
   $("#pair-close-btn").addEventListener("click", close);
   root.addEventListener("click", (event) => event.target === root && close()); // click outside the card
 
@@ -73,7 +80,9 @@ export function createPairingPanel({ host, unavailableReason = null, remoteBaseU
   return {
     render,
     open() {
+      returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       root.hidden = false;
+      $("#pair-close-btn").focus();
     },
     close,
     get isOpen() {

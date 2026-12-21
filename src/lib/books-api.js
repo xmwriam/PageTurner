@@ -19,9 +19,9 @@ export async function listBooks(supabase) {
   return unwrap(await supabase.from("books").select("*").order("created_at", { ascending: false }));
 }
 
-/** @returns {Promise<Record<string, { book_id: string, chapter: number, updated_at: string }>>} keyed by book id */
+/** @returns {Promise<Record<string, { book_id: string, chapter: number, anchor: number, updated_at: string }>>} keyed by book id */
 export async function listProgress(supabase) {
-  const rows = unwrap(await supabase.from("progress").select("book_id,chapter,updated_at"));
+  const rows = unwrap(await supabase.from("progress").select("book_id,chapter,anchor,updated_at"));
   return Object.fromEntries(rows.map((row) => [row.book_id, row]));
 }
 
@@ -105,8 +105,12 @@ export async function replaceCover(supabase, userId, bookRow, coverImage) {
 }
 
 export async function deleteBook(supabase, bookRow) {
-  await supabase.storage.from(BUCKET).remove([bookRow.content_path, bookRow.cover_path].filter(Boolean));
+  // Delete the DB row first so a failed delete never leaves a live book pointing at deleted files.
   unwrap(await supabase.from("books").delete().eq("id", bookRow.id));
+  const paths = [bookRow.content_path, bookRow.cover_path].filter(Boolean);
+  if (paths.length === 0) return;
+  const { error } = await supabase.storage.from(BUCKET).remove(paths);
+  if (error) console.warn("Couldn’t clean up book files from storage:", error.message);
 }
 
 /** @returns the book's database row, or null if it doesn't exist (or isn't yours) */

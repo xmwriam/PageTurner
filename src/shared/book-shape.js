@@ -9,9 +9,16 @@
 export function isBook(value) {
   return (
     Boolean(value) &&
+    typeof value === "object" &&
     Array.isArray(value.chapters) &&
     value.chapters.length > 0 &&
-    value.chapters.every((chapter) => Array.isArray(chapter.paragraphs))
+    value.chapters.every(
+      (chapter) =>
+        Boolean(chapter) &&
+        typeof chapter === "object" &&
+        Array.isArray(chapter.paragraphs) &&
+        chapter.paragraphs.every((paragraph) => typeof paragraph === "string"),
+    )
   );
 }
 

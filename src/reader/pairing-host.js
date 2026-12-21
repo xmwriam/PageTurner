@@ -99,7 +99,7 @@ export function createPairingHost({ supabase, getReaderState, onCommand, onChang
       console.debug("realtime status:", status, error ?? "");
       if (status === "SUBSCRIBED") {
         await channel.track({ role: "reader" });
-        if (isCurrent()) update({ phase: "ready" });
+        if (isCurrent()) update({ phase: "ready", error: null });
       } else {
         update({ phase: "error", error: `Can’t reach Supabase (${status}). Check your Supabase URL and key.` });
       }

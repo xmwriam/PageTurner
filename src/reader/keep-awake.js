@@ -56,6 +56,11 @@ export function createKeepAwake({
     requesting = true;
     try {
       const newLock = await wakeLock.request("screen");
+      // If usage ended or we went idle while awaiting the lock, release it immediately.
+      if (!shouldStayAwake()) {
+        newLock.release().catch(() => {});
+        return;
+      }
       // The browser drops the lock by itself when the tab is hidden; remember that.
       newLock.addEventListener("release", () => {
         if (lock === newLock) {
@@ -66,8 +71,9 @@ export function createKeepAwake({
       lock = newLock;
     } catch (error) {
       console.warn("Wake lock refused:", error.message);
+    } finally {
+      requesting = false;
     }
-    requesting = false;
   }
 
   function release() {

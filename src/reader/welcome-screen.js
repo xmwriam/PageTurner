@@ -19,6 +19,9 @@ export function createWelcomeScreen({ onOpenFile, onSample }) {
     showStart: () => showSection("start"),
     showLoading: () => showSection("loading"),
     hide: () => (root.hidden = true),
+    get isVisible() {
+      return !root.hidden;
+    },
     /** @param {{ backLabel: string, onBack: () => void }} options what the button under the message does */
     showError(message, { backLabel, onBack: handler }) {
       $("#welcome-error-text").textContent = message;

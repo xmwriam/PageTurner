@@ -4,7 +4,6 @@
  */
 
 export const THEMES = ["auto", "light", "sepia", "dark"];
-export const THEME_LABELS = ["Auto", "Paper", "Sepia", "Night"];
 export const WIDTHS = [
   { ch: 48, label: "Narrow" },
   { ch: 60, label: "Medium" },
@@ -56,11 +55,8 @@ export function createPreferences({ store, root = document.documentElement, key 
     get state() {
       return { ...state };
     },
-    themeName: () => THEMES[state.theme],
-    widthLabel: () => WIDTHS[state.width].label,
     changeSize: (delta) => change("size", clamp(state.size + delta, LIMITS.size)),
     changeBrightness: (delta) => change("brightness", clamp(state.brightness + delta, LIMITS.brightness)),
-    cycleWidth: () => change("width", (state.width + 1) % WIDTHS.length),
     cycleTheme: () => change("theme", (state.theme + 1) % THEMES.length),
     setWidth: (index) => WIDTHS[index] && change("width", index),
     setTheme: (index) => THEMES[index] && change("theme", index),

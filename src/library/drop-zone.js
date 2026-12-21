@@ -1,21 +1,21 @@
 /** Lets people drag files from their computer onto the page. Shows an overlay while dragging. */
 
 /**
- * @param {{ overlay: HTMLElement, onFiles: (files: File[]) => void }} options
+ * @param {{ overlay: HTMLElement, onFiles: (files: File[]) => void, isEnabled?: () => boolean }} options
  */
-export function bindDropZone({ overlay, onFiles }) {
+export function bindDropZone({ overlay, onFiles, isEnabled = () => true }) {
   let depth = 0; // dragenter/dragleave fire for every child element, so count instead of toggling
 
   const carriesFiles = (event) => [...(event.dataTransfer?.types ?? [])].includes("Files");
 
   document.addEventListener("dragenter", (event) => {
-    if (!carriesFiles(event)) return;
+    if (!isEnabled() || !carriesFiles(event)) return;
     event.preventDefault();
     depth++;
     overlay.hidden = false;
   });
   document.addEventListener("dragover", (event) => {
-    if (carriesFiles(event)) event.preventDefault(); // required, or the browser won't allow a drop
+    if (isEnabled() && carriesFiles(event)) event.preventDefault(); // required, or the browser won't allow a drop
   });
   document.addEventListener("dragleave", (event) => {
     if (!carriesFiles(event)) return;
@@ -24,9 +24,10 @@ export function bindDropZone({ overlay, onFiles }) {
   });
   document.addEventListener("drop", (event) => {
     if (!carriesFiles(event)) return;
-    event.preventDefault();
     depth = 0;
     overlay.hidden = true;
+    if (!isEnabled()) return;
+    event.preventDefault();
     onFiles([...event.dataTransfer.files]);
   });
 }

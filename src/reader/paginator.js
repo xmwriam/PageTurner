@@ -10,15 +10,33 @@
  * @returns {number[]} the index of the first paragraph of every page, e.g. [0, 7, 15]
  */
 export function splitIntoPages(paragraphCount, fits) {
+  if (paragraphCount <= 0) return [0];
   const pageStarts = [];
   let start = 0;
-  for (let i = 0; i < paragraphCount; i++) {
+
+  while (start < paragraphCount) {
+    pageStarts.push(start);
     // A page always keeps at least one paragraph, even one too tall to fit (the page then scrolls).
-    if (i > start && !fits(start, i + 1)) {
-      pageStarts.push(start);
-      start = i;
+    let low = start + 1;
+    if (low >= paragraphCount) break;
+
+    // Exponential search finds an upper bound quickly, then binary search narrows to the exact cut.
+    let step = 1;
+    let high = Math.min(paragraphCount, low + step);
+    while (fits(start, high)) {
+      low = high;
+      if (low >= paragraphCount) break;
+      step *= 2;
+      high = Math.min(paragraphCount, low + step);
     }
+
+    while (low + 1 < high) {
+      const mid = (low + high) >> 1;
+      if (fits(start, mid)) low = mid;
+      else high = mid;
+    }
+    start = low;
   }
-  pageStarts.push(start);
+
   return pageStarts;
 }

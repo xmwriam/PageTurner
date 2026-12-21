@@ -40,8 +40,3 @@ export async function extractBookAndCover(file, { onProgress = () => {}, pdfjs, 
   if (countParagraphs(result.book) === 0) throw new ExtractionError("No readable text found in this file.");
   return result;
 }
-
-/** Same as extractBookAndCover, when you only need the text. */
-export async function extractBook(file, options) {
-  return (await extractBookAndCover(file, options)).book;
-}

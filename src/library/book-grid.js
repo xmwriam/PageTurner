@@ -7,9 +7,15 @@ const CONFIRM_WINDOW_MS = 3000; // "Sure?" goes back to "Delete" after this long
 function cardHtml(book, progress, coverUrl, isArmedForDelete) {
   const title = escapeHtml(book.title);
   const author = escapeHtml(book.author ?? "");
-  const chapterNumber = progress ? Math.min(progress.chapter + 1, book.chapter_count) : 0;
-  const where = progress ? `Chapter ${chapterNumber} of ${book.chapter_count}` : "Not started";
-  const readShare = progress ? Math.round((chapterNumber / book.chapter_count) * 100) : 0;
+  const totalChapters = Math.max(0, Number(book.chapter_count) || 0);
+  const hasProgress = Boolean(progress) && totalChapters > 0;
+  const chapterIndex = hasProgress ? Math.min(Math.max(0, progress.chapter ?? 0), totalChapters - 1) : 0;
+  const chapterNumber = hasProgress ? chapterIndex + 1 : 0;
+  const where = hasProgress ? `Chapter ${chapterNumber} of ${totalChapters}` : "Not started";
+  const inChapterFraction = hasProgress && (progress.anchor ?? 0) > 0 ? 0.5 : 0;
+  const readShare = hasProgress ? Math.min(100, Math.round(((chapterIndex + inChapterFraction) / totalChapters) * 100)) : 0;
+  const format = (book.format ?? "").toUpperCase();
+  const metaText = format ? `${format} · ${where}` : where;
 
   return `
     <div class="book-card" data-id="${escapeHtml(book.id)}">
@@ -20,8 +26,8 @@ function cardHtml(book, progress, coverUrl, isArmedForDelete) {
       </div>
       <div class="shelf" aria-hidden="true"></div>
       <div class="caption"><strong>${title}</strong><small>${author}</small></div>
-      <div class="meta">${escapeHtml(book.format.toUpperCase())} · ${escapeHtml(where)}</div>
-      <div class="read-bar" ${progress ? "" : "hidden"}><i style="width:${readShare}%"></i></div>
+      <div class="meta">${escapeHtml(metaText)}</div>
+      <div class="read-bar" ${hasProgress ? "" : "hidden"}><i style="width:${readShare}%"></i></div>
       <div class="row">
         <button data-action="open" type="button" class="primary">Read</button>
         <button data-action="cover" type="button" title="Choose a cover picture">Cover</button>
@@ -53,8 +59,9 @@ export function createBookGrid(container, { onOpen, onDelete, onChangeCover }) {
   }
 
   function handleAction(control) {
-    const bookId = control.closest(".book-card").dataset.id;
+    const bookId = control.closest(".book-card")?.dataset.id;
     const book = books.find((candidate) => candidate.id === bookId);
+    if (!book) return;
 
     if (control.dataset.action === "open") return onOpen(bookId);
     if (control.dataset.action === "cover") return onChangeCover(book);

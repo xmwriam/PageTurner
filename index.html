@@ -26,7 +26,7 @@
     <main class="library-main">
       <!-- Sign-in, shaped like a library card. "Get a card" turns it into an application form. -->
       <section id="auth-section" class="library-card" data-mode="sign-in" hidden>
-        <div id="auth-form">
+        <form id="auth-form" novalidate>
           <div class="card-head">
             <span id="card-title" class="card-title">Library card</span>
             <span id="card-sub" class="card-sub">Member</span>
@@ -52,13 +52,13 @@
               </label>
               <p id="auth-error" class="error" role="alert"></p>
               <div class="card-actions">
-                <button id="auth-submit-btn" class="primary" type="button">Enter the library →</button>
+                <button id="auth-submit-btn" class="primary" type="submit">Enter the library →</button>
                 <button id="mode-toggle-btn" class="link" type="button">New here? Get a card</button>
               </div>
             </div>
           </div>
           <div class="card-foot"><span class="barcode" aria-hidden="true"></span><span class="muted tiny">NEW MEMBERS WELCOME</span></div>
-        </div>
+        </form>
 
         <!-- Shown after "Get a card" when the email still needs confirming -->
         <div id="auth-done" class="auth-done" hidden>

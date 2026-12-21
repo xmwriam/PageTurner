@@ -16,8 +16,11 @@ begin
   if p_code !~ '^[A-HJ-NP-Z2-9]{6}$' or length(p_secret) < 20 or length(p_secret) > 64 then
     raise exception 'invalid pairing';
   end if;
-  delete from public.pairings where expires_at < now();   
-  insert into public.pairings (code, secret) values (p_code, p_secret); 
+  delete from public.pairings where expires_at < now();
+  if (select count(*) from public.pairings) >= 1000 then
+    raise exception 'too many active pairings';
+  end if;
+  insert into public.pairings (code, secret) values (p_code, p_secret);
 end;
 $$;
 

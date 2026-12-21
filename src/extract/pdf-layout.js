@@ -165,6 +165,6 @@ class ChapterBuilder {
   }
 
   #saveCurrentChapter() {
-    if (this.#current.paragraphs.length || this.#current.title) this.#chapters.push(this.#current);
+    if (this.#current.paragraphs.length > 0) this.#chapters.push(this.#current);
   }
 }

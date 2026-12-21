@@ -4,7 +4,7 @@ import { readPdfPages, countCharacters } from "./pdf-pages.js";
 import { buildChapters } from "./pdf-layout.js";
 
 /** Scanned books contain pictures of text, not text. Fewer characters per page than this = scanned. */
-const MIN_CHARACTERS_PER_PAGE = 200;
+const MIN_CHARACTERS_PER_PAGE = 80;
 
 /** Metadata often holds placeholders like "(anonymous)"; treat those as missing. */
 const usable = (value) => {
@@ -25,22 +25,25 @@ const usable = (value) => {
  */
 export async function extractPdf(buffer, { pdfjs, fallbackTitle, onProgress = () => {}, renderCover }) {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer), useSystemFonts: true, verbosity: 0 }).promise;
-  const meta = await doc.getMetadata().catch(() => null);
+  try {
+    const meta = await doc.getMetadata().catch(() => null);
+    const pages = await readPdfPages(doc, onProgress);
+    if (!doc.numPages || countCharacters(pages) / doc.numPages < MIN_CHARACTERS_PER_PAGE) {
+      throw new ExtractionError("This PDF has almost no extractable text (probably scanned). Not supported yet.");
+    }
 
-  const pages = await readPdfPages(doc, onProgress);
-  if (countCharacters(pages) / doc.numPages < MIN_CHARACTERS_PER_PAGE) {
-    throw new ExtractionError("This PDF has almost no extractable text (probably scanned). Not supported yet.");
+    onProgress("Cleaning up text…");
+    const book = {
+      title: usable(meta?.info?.Title) || fallbackTitle,
+      author: usable(meta?.info?.Author) || "Unknown",
+      format: "pdf",
+      chapters: buildChapters(pages),
+    };
+
+    // A cover is a bonus: if rendering fails, the book is still added (with a generated cover).
+    const coverImage = renderCover ? await renderCover(doc).catch(() => null) : null;
+    return { book, coverImage };
+  } finally {
+    await doc.destroy?.().catch(() => {});
   }
-
-  onProgress("Cleaning up text…");
-  const book = {
-    title: usable(meta?.info?.Title) || fallbackTitle,
-    author: usable(meta?.info?.Author) || "Unknown",
-    format: "pdf",
-    chapters: buildChapters(pages),
-  };
-
-  // A cover is a bonus: if rendering fails, the book is still added (with a generated cover).
-  const coverImage = renderCover ? await renderCover(doc).catch(() => null) : null;
-  return { book, coverImage };
 }

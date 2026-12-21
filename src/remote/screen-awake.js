@@ -3,12 +3,25 @@
 export function createScreenAwake() {
   let wanted = false;
   let lock = null;
+  let requesting = false;
 
   async function acquire() {
+    if (!wanted || lock || requesting || !navigator.wakeLock) return;
+    requesting = true;
     try {
-      if (navigator.wakeLock) lock = await navigator.wakeLock.request("screen");
+      const newLock = await navigator.wakeLock.request("screen");
+      if (!wanted) {
+        newLock.release().catch(() => {});
+        return;
+      }
+      newLock.addEventListener("release", () => {
+        if (lock === newLock) lock = null;
+      });
+      lock = newLock;
     } catch {
       /* refused (e.g. battery saver): the remote still works, the screen may just dim */
+    } finally {
+      requesting = false;
     }
   }
 
@@ -24,8 +37,9 @@ export function createScreenAwake() {
     },
     stop() {
       wanted = false;
-      lock?.release().catch(() => {});
+      const old = lock;
       lock = null;
+      old?.release().catch(() => {});
     },
   };
 }

@@ -166,7 +166,7 @@ function main() {
     welcome.hide();
     document.title = `${book.title} · PageTurner`;
     reader.open(book, {
-      saved: saved ?? loadLocalPosition(localStore, book),
+      saved: saved ?? loadLocalPosition(localStore, book, remote?.bookId ?? null),
       saver: createProgressSaver({ store: localStore, book, remote }),
     });
   }
@@ -213,6 +213,7 @@ function main() {
 
   bindReaderInput({
     pageEl: $("#page"),
+    isBlocked: () => panel.isOpen || welcome.isVisible,
     onActivity: () => keepAwake.markActive(),
     actions: {
       next: reader.next,
@@ -225,8 +226,16 @@ function main() {
     },
   });
 
-  // The browser drops the wake lock when the tab is hidden; re-check when it comes back.
-  document.addEventListener("visibilitychange", () => keepAwake.tick());
+  // Web fonts load asynchronously; once ready, re-measure so pages match the final metrics.
+  document.fonts?.ready.then(() => reader.repaginate());
+
+  // Flush queued progress before leaving the page, and re-check wake lock when the tab returns.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") reader.flushProgress();
+    keepAwake.tick();
+  });
+  window.addEventListener("pagehide", () => reader.flushProgress());
+  $("#library-link").addEventListener("click", () => reader.flushProgress());
   setInterval(() => keepAwake.tick(), KEEP_AWAKE_CHECK_MS);
 
   // ---- start ---------------------------------------------------------------------------------
