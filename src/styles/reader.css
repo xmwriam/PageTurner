@@ -19,7 +19,7 @@ body.reader-page { overflow: hidden; }
 }
 .running-head { text-align: center; font: 500 13px var(--serif); letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); min-height: 1em; padding: 0 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reading-text { font: var(--fs, 21px) / 1.6 var(--serif); padding: 10px 58px 0; }
-#page { flex: 1; min-height: 0; overflow-y: auto; }
+#page { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y pinch-zoom; }
 .reading-text p { margin: 0 0 0.35em; text-indent: 1.5em; text-align: justify; hyphens: auto; }
 .reading-text h2 { font-size: 1.5em; text-align: center; margin: 0.4em 0 1em; }
 .reading-text h2::after { content: "❦"; display: block; font-size: 0.65em; color: var(--brass); margin-top: 0.3em; }
