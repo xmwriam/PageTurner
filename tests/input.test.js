@@ -1,15 +1,26 @@
 import { describe, it, expect } from "vitest";
-import { detectSwipe } from "../src/reader/input.js";
+import { classifySwipe, dampedOffset } from "../src/reader/input.js";
 
-describe("detectSwipe", () => {
-  it("maps left swipe to next and right swipe to prev", () => {
-    expect(detectSwipe({ x: 240, y: 300, time: 1000 }, { x: 140, y: 310, time: 1180 })).toBe("next");
-    expect(detectSwipe({ x: 140, y: 300, time: 1000 }, { x: 240, y: 295, time: 1180 })).toBe("prev");
+describe("interactive swipe helpers", () => {
+  it("commits on distance threshold or fast flick", () => {
+    // Past 22% of 400px (88px) even with low velocity
+    expect(classifySwipe({ dx: -100, vx: -0.1, width: 400 })).toBe("next");
+    expect(classifySwipe({ dx: 100, vx: 0.1, width: 400 })).toBe("prev");
+
+    // Fast flick commits even with a short 30px swipe
+    expect(classifySwipe({ dx: -30, vx: -0.6, width: 400 })).toBe("next");
+    expect(classifySwipe({ dx: 30, vx: 0.6, width: 400 })).toBe("prev");
   });
 
-  it("ignores short taps, vertical scrolls, and slow drags", () => {
-    expect(detectSwipe({ x: 200, y: 300, time: 1000 }, { x: 180, y: 300, time: 1100 })).toBeNull();
-    expect(detectSwipe({ x: 200, y: 300, time: 1000 }, { x: 140, y: 420, time: 1200 })).toBeNull();
-    expect(detectSwipe({ x: 240, y: 300, time: 1000 }, { x: 120, y: 300, time: 2000 })).toBeNull();
+  it("cancels short slow drags and velocity reversals", () => {
+    expect(classifySwipe({ dx: -30, vx: -0.1, width: 400 })).toBeNull();
+    expect(classifySwipe({ dx: -15, vx: -0.9, width: 400 })).toBeNull(); // too short to be intentional
+    expect(classifySwipe({ dx: -30, vx: 0.6, width: 400 })).toBeNull(); // pulled back opposite direction
+  });
+
+  it("applies rubber-band damping only when movement is blocked", () => {
+    expect(dampedOffset(-120, true)).toBe(-120);
+    expect(dampedOffset(-120, false)).toBe(-30);
+    expect(dampedOffset(600, false)).toBe(72); // capped
   });
 });

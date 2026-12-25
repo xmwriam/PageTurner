@@ -28,7 +28,9 @@ export function createReaderController({ view, onPageShown = () => {} }) {
 
   /** Runs a move on the session and redraws if it actually moved. */
   function move(action) {
-    if (session && action()) render();
+    if (!session || !action()) return false;
+    render();
+    return true;
   }
 
   return {
@@ -42,6 +44,9 @@ export function createReaderController({ view, onPageShown = () => {} }) {
     flushProgress: () => saver?.flush?.(),
     get isOpen() {
       return session !== null;
+    },
+    get isAtStart() {
+      return session?.isAtStart ?? true;
     },
     get isAtEnd() {
       return session?.isAtEnd ?? true;

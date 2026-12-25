@@ -67,6 +67,10 @@ export class BookSession {
     return { chapter: this.#chapterIndex, anchor: this.#anchor };
   }
 
+  get isAtStart() {
+    return this.#chapterIndex === 0 && this.#pageIndex === 0;
+  }
+
   get isAtEnd() {
     return this.#chapterIndex === this.#book.chapters.length - 1 && this.#pageIndex === this.pageCount - 1;
   }

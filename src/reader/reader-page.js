@@ -214,6 +214,7 @@ function main() {
   bindReaderInput({
     pageEl: $("#page"),
     isBlocked: () => panel.isOpen || welcome.isVisible,
+    canSwipe: { next: () => !reader.isAtEnd, prev: () => !reader.isAtStart },
     onActivity: () => keepAwake.markActive(),
     actions: {
       next: reader.next,
