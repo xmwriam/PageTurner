@@ -3,6 +3,9 @@ import "../styles/library.css";
 import { $ } from "../lib/dom.js";
 import { isConfigured } from "../config.js";
 import { getSupabase } from "../lib/supabase-client.js";
+import { offlineStore } from "../lib/offline-db.js";
+import { isOnline, registerServiceWorker, watchConnectivity } from "../lib/pwa.js";
+import { flushProgressQueue, mergeProgressWithPending } from "../lib/sync-queue.js";
 import { showToast } from "../lib/toast.js";
 import { toCoverJpeg } from "../lib/image.js";
 import { listBooks, listProgress, deleteBook, fetchCoverUrls, replaceCover } from "../lib/books-api.js";
@@ -18,6 +21,7 @@ const SUPPORTED_FILE = /\.(epub|pdf)$/i;
 const openBook = (bookId) => (location.href = `reader.html#book=${bookId}`);
 
 function main() {
+  registerServiceWorker();
   if (!isConfigured) {
     $("#fatal-error").textContent =
       "Supabase isn’t configured. Copy .env.example to .env.local, fill it in, then restart the dev server.";
@@ -28,7 +32,7 @@ function main() {
   const setStatus = (text) => ($("#upload-status").textContent = text);
 
   // Everything the page shows is drawn from this one object by render().
-  const state = { userId: null, books: [], progress: {}, coverUrls: {}, query: "" };
+  const state = { userId: null, books: [], progress: {}, coverUrls: {}, cachedBookIds: new Set(), query: "" };
   let bookWaitingForCover = null;
   let uploading = false;
   const account = bindAccountMenu({ button: $("#account-btn"), menu: $("#account-menu") });
@@ -46,7 +50,7 @@ function main() {
     const hasBooks = state.books.length > 0;
     const visible = filterBooks(state.books, state.query);
 
-    grid.render(visible, state.progress, state.coverUrls);
+    grid.render(visible, state.progress, state.coverUrls, state.cachedBookIds);
     $("#book-count").textContent = hasBooks ? `${state.books.length} ${state.books.length === 1 ? "book" : "books"}` : "";
     $("#empty-hint").hidden = hasBooks;
     $("#search-input").hidden = !hasBooks;
@@ -61,29 +65,70 @@ function main() {
     state.books = [];
     state.progress = {};
     state.coverUrls = {};
+    state.cachedBookIds = new Set();
     state.query = "";
     bookWaitingForCover = null;
     $("#search-input").value = "";
     setStatus("");
+    offlineStore.clearAll().catch(() => {});
     render();
   }
 
   async function refresh() {
-    try {
-      const [books, progress] = await Promise.all([listBooks(supabase), listProgress(supabase)]);
-      state.books = books;
-      state.progress = progress;
-      state.coverUrls = await fetchCoverUrls(supabase, books);
-      setStatus("");
+    if (!state.userId) return;
+    const [cachedBookIds, pending] = await Promise.all([
+      offlineStore.listCachedBookIds(state.userId),
+      offlineStore.listPendingProgress(state.userId),
+    ]);
+    state.cachedBookIds = cachedBookIds;
+
+    if (isOnline()) {
+      try {
+        await flushProgressQueue({ supabase, store: offlineStore, userId: state.userId });
+        const [books, remoteProgress, remainingPending] = await Promise.all([
+          listBooks(supabase),
+          listProgress(supabase),
+          offlineStore.listPendingProgress(state.userId),
+        ]);
+        const progress = mergeProgressWithPending(remoteProgress, remainingPending);
+        state.books = books;
+        state.progress = progress;
+        state.coverUrls = await fetchCoverUrls(supabase, books);
+        await offlineStore.cacheShelf(state.userId, { books, progress });
+        setStatus("");
+        render();
+        return;
+      } catch (error) {
+        const cachedShelf = await offlineStore.getCachedShelf(state.userId);
+        if (cachedShelf) {
+          state.books = cachedShelf.books;
+          state.progress = mergeProgressWithPending(cachedShelf.progress, pending);
+          state.coverUrls = {};
+          setStatus("Offline mode — showing saved shelves");
+          render();
+          return;
+        }
+        setStatus(`Couldn’t load your books: ${error.message}`);
+        return;
+      }
+    }
+
+    const cachedShelf = await offlineStore.getCachedShelf(state.userId);
+    if (cachedShelf) {
+      state.books = cachedShelf.books;
+      state.progress = mergeProgressWithPending(cachedShelf.progress, pending);
+      state.coverUrls = {};
+      setStatus("Offline mode — showing saved shelves");
       render();
-    } catch (error) {
-      setStatus(`Couldn’t load your books: ${error.message}`);
+    } else {
+      setStatus("You’re offline. Reconnect once to cache your shelves.");
     }
   }
 
   async function removeBook(book) {
     try {
       await deleteBook(supabase, book);
+      await offlineStore.deleteCachedBook(book.id);
       showToast(`Removed “${book.title}”`);
     } catch (error) {
       showToast(`Couldn’t delete: ${error.message}`);
@@ -191,6 +236,18 @@ function main() {
     overlay: $("#drop-overlay"),
     onFiles: addFiles,
     isEnabled: () => Boolean(state.userId) && !uploading,
+  });
+
+  watchConnectivity({
+    async onOnline() {
+      if (!state.userId) return;
+      const { synced } = await flushProgressQueue({ supabase, store: offlineStore, userId: state.userId });
+      if (synced > 0) showToast(`Back online · synced ${synced} ${synced === 1 ? "book" : "books"}`);
+      await refresh();
+    },
+    onOffline() {
+      if (state.userId) showToast("You’re offline — books marked Offline remain readable");
+    },
   });
 }
 

@@ -75,7 +75,9 @@ describe("progress-sync", () => {
     const saver = createProgressSaver({ store, book, remote: { supabase, userId: "u1", bookId: "id-1" } });
     saver.save({ chapter: 2, anchor: 10 });
 
-    expect(loadLocalPosition(store, book, "id-1")).toEqual({ chapter: 2, anchor: 10 });
+    const local = loadLocalPosition(store, book, "id-1");
+    expect(local).toMatchObject({ chapter: 2, anchor: 10 });
+    expect(typeof local.updated_at).toBe("string");
     expect(upsert).not.toHaveBeenCalled();
 
     saver.flush();

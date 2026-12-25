@@ -6,6 +6,7 @@ import "../styles/remote.css";
 import { $ } from "../lib/dom.js";
 import { readUrlParam } from "../lib/url-params.js";
 import { getSupabase } from "../lib/supabase-client.js";
+import { registerServiceWorker } from "../lib/pwa.js";
 import { isConfigured } from "../config.js";
 import { claimSecret, connectToReader, describeLink, PairingError } from "./pairing-client.js";
 import { createScreenAwake } from "./screen-awake.js";
@@ -13,6 +14,7 @@ import { createScreenAwake } from "./screen-awake.js";
 const HAPTIC_MS = 12;
 
 function main() {
+  registerServiceWorker();
   const supabase = isConfigured ? getSupabase() : null;
   const screenAwake = createScreenAwake();
   let link = null; // the live connection to the reader, once joined

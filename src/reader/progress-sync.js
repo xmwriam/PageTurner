@@ -1,5 +1,6 @@
-/** Remembers where you stopped: always in this browser, and in your account when reading from the library. */
+/** Remembers where you stopped: always in this browser, durably queued in IndexedDB, and synced to Supabase. */
 import { saveProgress } from "../lib/books-api.js";
+import { isOnline } from "../lib/pwa.js";
 
 const SYNC_DELAY_MS = 800; // wait for you to stop flipping before calling the server
 
@@ -10,27 +11,44 @@ export const loadLocalPosition = (store, book, bookId = null) =>
   store.get(localProgressKey(book, bookId), null) ?? (bookId ? store.get(localProgressKey(book), null) : null);
 
 /**
- * @param {{ store: object, book: object, remote?: { supabase: object, userId: string, bookId: string } | null }} options
+ * @param {{
+ *   store: object,
+ *   book: object,
+ *   remote?: { supabase: object, userId: string, bookId: string } | null,
+ *   offline?: ReturnType<import("../lib/offline-db.js").createMemoryOfflineStore> | null
+ * }} options
  */
-export function createProgressSaver({ store, book, remote = null }) {
+export function createProgressSaver({ store, book, remote = null, offline = null }) {
   const key = localProgressKey(book, remote?.bookId ?? null);
   let timer = null;
   let pending = null;
 
-  function send(position) {
-    if (!remote) return;
-    saveProgress(remote.supabase, { userId: remote.userId, bookId: remote.bookId, ...position }).catch((error) =>
-      console.warn("Couldn’t sync reading progress:", error.message),
-    );
+  function send(entry) {
+    if (!remote || !isOnline()) return;
+    saveProgress(remote.supabase, {
+      userId: remote.userId,
+      bookId: remote.bookId,
+      chapter: entry.chapter,
+      anchor: entry.anchor,
+      updatedAt: entry.updatedAt,
+    })
+      .then(() => offline?.removePendingProgress(remote.bookId, entry.updatedAt))
+      .catch((error) => console.warn("Deferred progress sync (kept in offline queue):", error.message));
   }
 
   return {
     /** @param {{ chapter: number, anchor: number }} position */
     save(position) {
-      store.set(key, position);
+      const updatedAt = new Date().toISOString();
+      store.set(key, { ...position, updated_at: updatedAt });
       if (!remote) return;
 
-      pending = position;
+      const entry = { chapter: position.chapter, anchor: position.anchor, updatedAt };
+      offline
+        ?.enqueueProgress({ bookId: remote.bookId, userId: remote.userId, ...entry })
+        .catch((error) => console.warn("Couldn’t queue offline progress:", error?.message ?? error));
+
+      pending = entry;
       clearTimeout(timer);
       timer = setTimeout(() => {
         const toSend = pending;

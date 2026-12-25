@@ -1,0 +1,18 @@
+{
+  "name": "PageTurner",
+  "short_name": "PageTurner",
+  "description": "A personal web ereader with offline shelves and a phone remote.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efe6d3",
+  "theme_color": "#efe6d3",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

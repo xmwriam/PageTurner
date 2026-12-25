@@ -11,6 +11,9 @@ import { localStore } from "../lib/local-store.js";
 import { readUrlParam } from "../lib/url-params.js";
 import { showToast } from "../lib/toast.js";
 import { getSupabase } from "../lib/supabase-client.js";
+import { offlineStore } from "../lib/offline-db.js";
+import { isOnline, registerServiceWorker, watchConnectivity } from "../lib/pwa.js";
+import { flushProgressQueue, resolveProgressConflict } from "../lib/sync-queue.js";
 import { config, isConfigured } from "../config.js";
 import { createPreferences, BRIGHTNESS_STEP } from "./preferences.js";
 import { createPageView } from "./page-view.js";
@@ -40,7 +43,9 @@ const AWAKE_TEXT = {
 };
 
 function main() {
+  registerServiceWorker();
   const supabase = isConfigured ? getSupabase() : null;
+  let activeUserId = null;
 
   // ---- display settings and the screen -------------------------------------------------------
   const prefs = createPreferences({ store: localStore });
@@ -165,9 +170,11 @@ function main() {
   function openBook(book, { saved = null, remote = null } = {}) {
     welcome.hide();
     document.title = `${book.title} · PageTurner`;
+    const localSaved = loadLocalPosition(localStore, book, remote?.bookId ?? null);
+    const initialPosition = resolveProgressConflict(localSaved, saved).progress;
     reader.open(book, {
-      saved: saved ?? loadLocalPosition(localStore, book, remote?.bookId ?? null),
-      saver: createProgressSaver({ store: localStore, book, remote }),
+      saved: initialPosition,
+      saver: createProgressSaver({ store: localStore, book, remote, offline: remote ? offlineStore : null }),
     });
   }
 
@@ -175,8 +182,10 @@ function main() {
     welcome.showLoading();
     try {
       if (!supabase) throw new Error("Add your Supabase settings (see .env.example) first.");
-      const { book, userId, saved } = await loadLibraryBook(supabase, bookId);
-      openBook(book, { saved, remote: { supabase, userId, bookId } });
+      const { book, userId, saved, fromCache } = await loadLibraryBook(supabase, bookId);
+      activeUserId = userId;
+      openBook(book, { saved, remote: userId ? { supabase, userId, bookId } : null });
+      if (fromCache && !isOnline()) showToast("Opened from offline cache");
     } catch (error) {
       if (error instanceof SignInRequiredError) {
         location.href = "./";
@@ -238,6 +247,17 @@ function main() {
   window.addEventListener("pagehide", () => reader.flushProgress());
   $("#library-link").addEventListener("click", () => reader.flushProgress());
   setInterval(() => keepAwake.tick(), KEEP_AWAKE_CHECK_MS);
+
+  watchConnectivity({
+    async onOnline() {
+      if (!supabase) return;
+      const { synced } = await flushProgressQueue({ supabase, store: offlineStore, userId: activeUserId });
+      if (synced > 0) showToast("Back online · reading progress synced");
+    },
+    onOffline() {
+      showToast("Offline · progress will sync when you reconnect");
+    },
+  });
 
   // ---- start ---------------------------------------------------------------------------------
   const bookId = readUrlParam("book");

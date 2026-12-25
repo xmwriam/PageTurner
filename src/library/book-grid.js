@@ -4,7 +4,7 @@ import { coverGradient } from "./cover-style.js";
 
 const CONFIRM_WINDOW_MS = 3000; // "Sure?" goes back to "Delete" after this long
 
-function cardHtml(book, progress, coverUrl, isArmedForDelete) {
+function cardHtml(book, progress, coverUrl, isArmedForDelete, isCachedOffline) {
   const title = escapeHtml(book.title);
   const author = escapeHtml(book.author ?? "");
   const totalChapters = Math.max(0, Number(book.chapter_count) || 0);
@@ -26,7 +26,7 @@ function cardHtml(book, progress, coverUrl, isArmedForDelete) {
       </div>
       <div class="shelf" aria-hidden="true"></div>
       <div class="caption"><strong>${title}</strong><small>${author}</small></div>
-      <div class="meta">${escapeHtml(metaText)}</div>
+      <div class="meta">${escapeHtml(metaText)}${isCachedOffline ? ' <span class="offline-badge" title="Saved on this device for offline reading">Offline</span>' : ""}</div>
       <div class="read-bar" ${hasProgress ? "" : "hidden"}><i style="width:${readShare}%"></i></div>
       <div class="row">
         <button data-action="open" type="button" class="primary">Read</button>
@@ -44,12 +44,15 @@ export function createBookGrid(container, { onOpen, onDelete, onChangeCover }) {
   let books = [];
   let progressByBook = {};
   let coverUrls = {};
+  let cachedBookIds = new Set();
   let armedBookId = null;
   let armTimer = null;
 
   function draw() {
     container.innerHTML = books
-      .map((book) => cardHtml(book, progressByBook[book.id], coverUrls[book.id], armedBookId === book.id))
+      .map((book) =>
+        cardHtml(book, progressByBook[book.id], coverUrls[book.id], armedBookId === book.id, cachedBookIds.has(book.id)),
+      )
       .join("");
   }
 
@@ -100,10 +103,11 @@ export function createBookGrid(container, { onOpen, onDelete, onChangeCover }) {
   container.addEventListener("error", (event) => event.target.tagName === "IMG" && event.target.remove(), true);
 
   return {
-    render(newBooks, newProgressByBook, newCoverUrls = {}) {
+    render(newBooks, newProgressByBook, newCoverUrls = {}, newCachedBookIds = new Set()) {
       books = newBooks;
       progressByBook = newProgressByBook;
       coverUrls = newCoverUrls;
+      cachedBookIds = newCachedBookIds;
       draw();
     },
   };

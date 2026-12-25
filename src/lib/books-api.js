@@ -123,19 +123,19 @@ export async function downloadBookContent(supabase, bookRow) {
   return JSON.parse(await blob.text());
 }
 
-/** @returns {Promise<{ chapter: number, anchor: number } | null>} */
+/** @returns {Promise<{ chapter: number, anchor: number, updated_at: string } | null>} */
 export async function fetchProgress(supabase, bookId) {
-  return unwrap(await supabase.from("progress").select("chapter,anchor").eq("book_id", bookId).maybeSingle());
+  return unwrap(await supabase.from("progress").select("chapter,anchor,updated_at").eq("book_id", bookId).maybeSingle());
 }
 
-export async function saveProgress(supabase, { userId, bookId, chapter, anchor }) {
+export async function saveProgress(supabase, { userId, bookId, chapter, anchor, updatedAt = new Date().toISOString() }) {
   unwrap(
     await supabase.from("progress").upsert({
       user_id: userId,
       book_id: bookId,
       chapter,
       anchor,
-      updated_at: new Date().toISOString(),
+      updated_at: updatedAt,
     }),
   );
 }
