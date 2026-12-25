@@ -41,14 +41,20 @@ export async function loadLibraryBook(supabase, bookId, { offline = offlineStore
   }
 
   let session;
+  let sessionError;
   try {
     ({
       data: { session },
+      error: sessionError,
     } = await supabase.auth.getSession());
   } catch (error) {
     const offlineResult = openFromCache();
     if (offlineResult) return offlineResult;
     throw error;
+  }
+  if (sessionError) {
+    const offlineResult = openFromCache();
+    if (offlineResult) return offlineResult;
   }
   if (!session) throw new SignInRequiredError("Please sign in first.");
 

@@ -1,6 +1,7 @@
 /** Entry point of the library page (index.html): sign in, add books, browse the shelves, open or remove books. */
 import "../styles/library.css";
 import { $ } from "../lib/dom.js";
+import { localStore } from "../lib/local-store.js";
 import { isConfigured } from "../config.js";
 import { getSupabase } from "../lib/supabase-client.js";
 import { offlineStore } from "../lib/offline-db.js";
@@ -18,6 +19,7 @@ import { bindDropZone } from "./drop-zone.js";
 import { uploadFiles } from "./upload.js";
 
 const SUPPORTED_FILE = /\.(epub|pdf)$/i;
+const LAST_USER_KEY = "library:lastUser";
 const openBook = (bookId) => (location.href = `reader.html#book=${bookId}`);
 
 function main() {
@@ -61,7 +63,7 @@ function main() {
     renderContinueCard($("#continue-card"), pick, pick && state.coverUrls[pick.book.id]);
   }
 
-  function clearLibraryState() {
+  function clearLibraryState({ wipeOffline = false } = {}) {
     state.books = [];
     state.progress = {};
     state.coverUrls = {};
@@ -70,7 +72,10 @@ function main() {
     bookWaitingForCover = null;
     $("#search-input").value = "";
     setStatus("");
-    offlineStore.clearAll().catch(() => {});
+    if (wipeOffline) {
+      localStore.set(LAST_USER_KEY, null);
+      offlineStore.clearAll().catch(() => {});
+    }
     render();
   }
 
@@ -188,20 +193,40 @@ function main() {
 
   setupAuth({
     supabase,
-    onSession(session) {
-      const nextUserId = session?.user.id ?? null;
+    async onSession(session, event) {
+      if (event === "SIGNED_OUT") {
+        state.userId = null;
+        account.showFor(null);
+        $("#auth-section").hidden = false;
+        $("#library-section").hidden = true;
+        clearLibraryState({ wipeOffline: true });
+        return;
+      }
+
+      // If reloading offline after a token expired, allow browsing cached shelves for the last signed-in user.
+      let effectiveUser = session ? { userId: session.user.id, email: session.user.email } : null;
+      if (!effectiveUser && !isOnline()) {
+        const lastUser = localStore.get(LAST_USER_KEY, null);
+        if (lastUser?.userId && (await offlineStore.getCachedShelf(lastUser.userId))) {
+          effectiveUser = lastUser;
+        }
+      }
+
+      if (session) localStore.set(LAST_USER_KEY, { userId: session.user.id, email: session.user.email });
+
+      const nextUserId = effectiveUser?.userId ?? null;
       const userChanged = nextUserId !== state.userId;
       state.userId = nextUserId;
-      account.showFor(session?.user.email ?? null);
-      $("#auth-section").hidden = Boolean(session);
-      $("#library-section").hidden = !session;
+      account.showFor(effectiveUser?.email ?? null);
+      $("#auth-section").hidden = Boolean(effectiveUser);
+      $("#library-section").hidden = !effectiveUser;
 
-      if (!session) {
-        if (userChanged) clearLibraryState();
+      if (!effectiveUser) {
+        if (userChanged) clearLibraryState({ wipeOffline: false });
         return;
       }
       if (userChanged) {
-        setStatus("Loading your shelves…");
+        setStatus(isOnline() ? "Loading your shelves…" : "Loading saved offline shelves…");
         setTimeout(refresh, 0); // never await Supabase calls inside the auth callback
       }
     },

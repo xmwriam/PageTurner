@@ -32,7 +32,11 @@ async function networkFirst(request, fallbackUrl = null) {
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch {
-    return (await cache.match(request)) ?? (fallbackUrl ? await cache.match(fallbackUrl) : null) ?? Response.error();
+    return (
+      (await cache.match(request, { ignoreSearch: true })) ??
+      (fallbackUrl ? await cache.match(fallbackUrl, { ignoreSearch: true }) : null) ??
+      Response.error()
+    );
   }
 }
 

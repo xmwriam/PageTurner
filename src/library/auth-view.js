@@ -109,14 +109,14 @@ export function setupAuth({ supabase, onSession }) {
     }
   }
 
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
     const signedIn = Boolean(session);
     if (!signedIn && wasSignedIn) {
       showForm();
       setMode("sign-in", { animate: false });
     }
     wasSignedIn = signedIn;
-    onSession(session);
+    onSession(session, event);
   });
 
   form.addEventListener("submit", (event) => {
