@@ -21,6 +21,14 @@ body.reader-page { overflow: hidden; }
 .reading-text { font: var(--fs, 21px) / 1.6 var(--serif); padding: 10px 58px 0; }
 #page { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y pinch-zoom; }
 .reading-text p { margin: 0 0 0.35em; text-indent: 1.5em; text-align: justify; hyphens: auto; }
+.reading-text p.list-item { text-indent: 0; padding-left: 1.35em; position: relative; }
+.reading-text p.list-item::before { content: "•"; position: absolute; left: 0.45em; color: var(--brass); }
+.reading-text blockquote { margin: 0.8em 0.6em 0.9em 1em; padding: 0.15em 0 0.15em 1em; border-left: 2.5px solid var(--brass); font-style: italic; color: var(--fg); opacity: 0.92; text-align: left; }
+.reading-text h3.subheading { font: 600 1.18em/1.3 var(--serif); text-align: center; margin: 1.1em 0 0.6em; color: var(--brown); }
+.reading-text pre { margin: 0.7em 0; padding: 0.75em 1em; background: var(--desk); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font: 400 0.78em/1.5 ui-monospace, Menlo, Consolas, monospace; text-align: left; }
+.reading-text :not(pre) > code { font: 400 0.84em ui-monospace, Menlo, Consolas, monospace; background: var(--desk); padding: 0.06em 0.32em; border-radius: 4px; }
+.reading-text em { font-style: italic; }
+.reading-text strong { font-weight: 600; }
 .reading-text h2 { font-size: 1.5em; text-align: center; margin: 0.4em 0 1em; }
 .reading-text h2::after { content: "❦"; display: block; font-size: 0.65em; color: var(--brass); margin-top: 0.3em; }
 /* hidden twin of the page: same width and fonts, used only to measure text */

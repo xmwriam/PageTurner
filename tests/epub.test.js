@@ -10,20 +10,53 @@ describe("epub extraction helpers", () => {
     expect(resolveZipPath("OEBPS/", "100%_proof.xhtml")).toBe("OEBPS/100%_proof.xhtml");
   });
 
-  it("extracts headings, paragraphs, lists, and blockquotes without duplicating nested blocks", () => {
+  it("extracts headings, paragraphs, inline formatting, lists, and blockquotes without duplicating nested blocks", () => {
     const html = `
       <html><body>
         <nav><p>Ignore nav</p></nav>
         <h1>Chapter One</h1>
         <p>First paragraph.</p>
-        <blockquote><p>Quoted line.</p></blockquote>
+        <p>She whispered, <em>“Don’t look back,”</em> and <strong>ran</strong>.</p>
+        <blockquote><p>Quoted <i>line</i>.</p></blockquote>
         <ul><li>List item</li></ul>
       </body></html>`;
     const chapter = parseChapter(html, 0);
     expect(chapter).toEqual({
       title: "Chapter One",
-      paragraphs: ["First paragraph.", "Quoted line.", "List item"],
+      paragraphs: [
+        "First paragraph.",
+        {
+          runs: [
+            { text: "She whispered, " },
+            { text: "“Don’t look back,”", em: true },
+            { text: " and " },
+            { text: "ran", strong: true },
+            { text: "." },
+          ],
+        },
+        {
+          kind: "quote",
+          runs: [{ text: "Quoted " }, { text: "line", em: true }, { text: "." }],
+        },
+        {
+          kind: "item",
+          runs: [{ text: "List item" }],
+        },
+      ],
     });
+  });
+
+  it("extracts Calibre-style inline CSS italics/bold and strips scripts safely", () => {
+    const html = `
+      <html><body>
+        <p>Hello <span style="font-style: italic">world</span> <span style="font-weight: 700">bold</span><script>alert(1)</script></p>
+      </body></html>`;
+    const chapter = parseChapter(html, 0);
+    expect(chapter.paragraphs).toEqual([
+      {
+        runs: [{ text: "Hello " }, { text: "world", em: true }, { text: " " }, { text: "bold", strong: true }],
+      },
+    ]);
   });
 
   it("falls back to leaf divs when an EPUB has no <p> elements", () => {

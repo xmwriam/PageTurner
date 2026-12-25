@@ -4,10 +4,73 @@
  */
 import { splitIntoPages } from "./paginator.js";
 
-function paragraphElement(text) {
-  const element = document.createElement("p");
-  element.textContent = text; // textContent (not innerHTML): book text is never treated as HTML
+function wrapRun(run, insideCodeBlock) {
+  let node = document.createTextNode(run.text);
+  if (run.code && !insideCodeBlock) {
+    const code = document.createElement("code");
+    code.append(node);
+    node = code;
+  }
+  if (run.em) {
+    const em = document.createElement("em");
+    em.append(node);
+    node = em;
+  }
+  if (run.strong) {
+    const strong = document.createElement("strong");
+    strong.append(node);
+    node = strong;
+  }
+  return node;
+}
+
+/**
+ * Renders a plain string or structured RichParagraph into a safe DOM block node.
+ * Uses only createElement + createTextNode (never innerHTML), so untrusted book text can never inject HTML.
+ * Exported for testing.
+ */
+export function renderParagraphNode(paragraph, paragraphIndex = null) {
+  let element;
+  let target;
+
+  if (typeof paragraph === "string") {
+    element = document.createElement("p");
+    element.textContent = paragraph;
+    if (paragraphIndex !== null) element.dataset.pIndex = String(paragraphIndex);
+    return element;
+  }
+
+  const kind = paragraph?.kind ?? "p";
+  if (kind === "quote") {
+    element = document.createElement("blockquote");
+    target = element;
+  } else if (kind === "heading") {
+    element = document.createElement("h3");
+    element.className = "subheading";
+    target = element;
+  } else if (kind === "item") {
+    element = document.createElement("p");
+    element.className = "list-item";
+    target = element;
+  } else if (kind === "code") {
+    element = document.createElement("pre");
+    target = document.createElement("code");
+    element.append(target);
+  } else {
+    element = document.createElement("p");
+    target = element;
+  }
+
+  const insideCodeBlock = kind === "code";
+  for (const run of paragraph?.runs ?? []) {
+    if (run && typeof run.text === "string" && run.text) target.append(wrapRun(run, insideCodeBlock));
+  }
+  if (paragraphIndex !== null) element.dataset.pIndex = String(paragraphIndex);
   return element;
+}
+
+function paragraphElement(paragraph, index = null) {
+  return renderParagraphNode(paragraph, index);
 }
 
 function titleElement(text) {
@@ -59,7 +122,7 @@ export function createPageView({ pageEl, measureEl, chapterListEl, runningHeadEl
     renderPage(chapter, from, to) {
       const nodes = [];
       if (from === 0) nodes.push(titleElement(chapter.title));
-      for (let i = from; i < to; i++) nodes.push(paragraphElement(chapter.paragraphs[i]));
+      for (let i = from; i < to; i++) nodes.push(paragraphElement(chapter.paragraphs[i], i));
       pageEl.replaceChildren(...nodes);
       pageEl.scrollTop = 0;
     },

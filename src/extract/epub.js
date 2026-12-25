@@ -9,10 +9,14 @@ import JSZip from "jszip";
 import { ExtractionError } from "./errors.js";
 import { normalizeSpace, nextTick } from "./text.js";
 import { findCoverItem } from "./epub-cover.js";
+import { normalizeParagraph } from "../shared/book-shape.js";
 
 const HEADING = /^h[1-6]$/i;
-const NOISE = "script, style, nav, sup.noteref";
+const NOISE = "script, style, nav, sup.noteref, noscript, iframe, object";
 const BLOCK_SELECTOR = "h1, h2, h3, h4, h5, h6, p, blockquote, li, pre";
+const EM_TAGS = new Set(["EM", "I", "CITE"]);
+const STRONG_TAGS = new Set(["STRONG", "B"]);
+const CODE_TAGS = new Set(["CODE", "KBD", "SAMP", "TT"]);
 
 export async function extractEpub(buffer, onProgress = () => {}) {
   let zip;
@@ -118,7 +122,57 @@ export function resolveZipPath(opfDir, href) {
   return segments.join("/");
 }
 
-/** Pulls the title and paragraphs out of one chapter's HTML. Returns null for empty pages (covers etc.). */
+function blockKindFor(element) {
+  const tag = element.tagName.toUpperCase();
+  if (HEADING.test(tag)) return "heading";
+  if (tag === "PRE") return "code";
+  if (tag === "BLOCKQUOTE" || element.closest("blockquote")) return "quote";
+  if (tag === "LI" || element.closest("li")) return "item";
+  return "p";
+}
+
+function inlineStyleFlags(element) {
+  const style = element.getAttribute?.("style") ?? "";
+  return {
+    em: EM_TAGS.has(element.tagName) || /font-style\s*:\s*italic/i.test(style),
+    strong: STRONG_TAGS.has(element.tagName) || /font-weight\s*:\s*(bold|[6-9]00)\b/i.test(style),
+    code: CODE_TAGS.has(element.tagName),
+  };
+}
+
+/** Walks an element's DOM tree and collects strictly allowlisted inline formatting runs. */
+function collectInlineRuns(node, flags, out, preserveNewlines) {
+  for (const child of node.childNodes) {
+    if (child.nodeType === 3) {
+      if (child.nodeValue) out.push({ text: child.nodeValue, ...flags });
+      continue;
+    }
+    if (child.nodeType !== 1) continue;
+    if (child.tagName === "BR") {
+      out.push({ text: preserveNewlines ? "\n" : " ", ...flags });
+      continue;
+    }
+    const added = inlineStyleFlags(child);
+    collectInlineRuns(
+      child,
+      {
+        em: flags.em || added.em,
+        strong: flags.strong || added.strong,
+        code: flags.code || added.code,
+      },
+      out,
+      preserveNewlines,
+    );
+  }
+}
+
+function extractParagraph(element, kind = blockKindFor(element)) {
+  const rawRuns = [];
+  collectInlineRuns(element, { em: false, strong: false, code: false }, rawRuns, kind === "code");
+  return normalizeParagraph(kind, rawRuns);
+}
+
+/** Pulls the title and structured paragraphs out of one chapter's HTML. Returns null for empty pages (covers etc.). */
 export function parseChapter(html, indexForFallbackTitle) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   doc.querySelectorAll(NOISE).forEach((element) => element.remove());
@@ -128,21 +182,23 @@ export function parseChapter(html, indexForFallbackTitle) {
   for (const element of doc.querySelectorAll(BLOCK_SELECTOR)) {
     // Skip container blocks (e.g. <blockquote><p>...</p></blockquote>) so inner text isn't duplicated.
     if (element.querySelector(BLOCK_SELECTOR)) continue;
-    const text = normalizeSpace(element.textContent);
-    if (!text) continue;
     if (HEADING.test(element.tagName) && !title) {
-      title = text; // the first heading names the chapter
-      continue;
+      const headingText = normalizeSpace(element.textContent);
+      if (headingText) {
+        title = headingText; // the first heading names the chapter
+        continue;
+      }
     }
-    paragraphs.push(text);
+    const paragraph = extractParagraph(element);
+    if (paragraph) paragraphs.push(paragraph);
   }
 
   // Fallback for older EPUBs that wrap paragraphs in <div> instead of <p>.
   if (paragraphs.length === 0) {
     for (const div of doc.querySelectorAll("div")) {
       if (div.querySelector("div, " + BLOCK_SELECTOR)) continue;
-      const text = normalizeSpace(div.textContent);
-      if (text) paragraphs.push(text);
+      const paragraph = extractParagraph(div, "p");
+      if (paragraph) paragraphs.push(paragraph);
     }
   }
 
